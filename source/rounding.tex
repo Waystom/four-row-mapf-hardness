@@ -1,0 +1,193 @@
+\section{Rounding the timed condition}\label{sec:strings}
+The timed inequalities test single words. We show that for a recursively defined family they pay for one word covering the entire family.
+\subsection{The product and its exact value}
+Let $G=(V,E)$ be a loopless directed graph without parallel arcs on $V=\{1,\ldots,b\}$, $b\ge2$.
+Opposite arcs are allowed, and a directed two-cycle counts as a cycle.
+A feedback vertex set is a set of vertices whose removal leaves an acyclic digraph.
+Write $\tau(G)$ for the minimum cardinality of such a set.
+If every arc occurs together with its reverse, this is exactly the vertex cover number of the underlying undirected graph.
+All directions in this section concern constraints. The robot grid remains undirected.
+Let $\mathcal Y_0(G)$ consist of the one-letter word whose letter is the empty tuple.
+For $i\ge1$, write $U[x]$ for the word obtained by appending coordinate $x$ to each tuple in $U$.
+With $\mathcal Y=\mathcal Y_{i-1}(G)$ set
+\begin{equation}\label{eq:product}
+\begin{split}
+ \mathcal Y_i(G)={}&\{U[x]:x\in V,\ U\in\mathcal Y\}\\
+ &{}\cup\{U[x]V'[y]:(x,y)\in E,\ U,V'\in\mathcal Y\}.
+\end{split}
+\end{equation}
+The two choices of inner word are independent.
+Induction gives all singleton tuples, maximum length at most $2^i$, and no repeated letter within any word.
+Indeed the two parts of a concatenation have different last coordinates.
+Writing $q_i=|\mathcal Y_i(G)|$, we have $q_1\le b^2$ and
+\begin{equation}\label{eq:q}
+ q_i=bq_{i-1}+|E|q_{i-1}^2\le b^2 q_{i-1}^2,\qquad
+ q_i\le b^{2(2^i-1)}.
+\end{equation}
+The change in the last coordinate identifies the unique split of a two-part word.
+Write $L_i=2^i$, and let $\mathcal P_i$ denote just the length-$L_i$ words.
+At a positive level these use two full children at every split.
+
+\paragraph{Relation to labeled DAG powers}
+Take the singleton and arc words as the base set of chains in the construction of Bhatia, Khuller and Naor \cite[technical report, Definitions~1--8 and Lemma~13]{bhatia}.
+For their deletion rule, a word clears a labeled DAG exactly when it covers all source-to-sink path words.
+Indeed, a vertex clears on the first occurrence of its label strictly after its latest predecessor clears, with missing occurrences assigned time infinity.
+Following a latest predecessor backwards gives a path with the same greedy completion time. Any failing path extends to a failing source-to-sink path.
+Conversely, deletion times increase strictly along every path.
+Parallel union takes the union of path families and joining all sinks to all subsequent sources concatenates the two families.
+Hence the path words of the $i$th power are exactly $\mathcal Y_i(G)$.
+The cited lemma bounds the product of $i$ base cover lengths by the given cover length.
+We include a direct proof to identify the feedback sets used in Section~\ref{sec:profile}.
+
+\begin{lemma}[Exact value]\label{thm:repair}
+For every such $G$,
+\begin{equation}\label{eq:value}
+ \scs(\mathcal Y_i(G))=(b+\tau(G))^i .
+\end{equation}
+\end{lemma}
+\begin{proof}
+At depth zero the unique word has length one. For any feedback vertex set $C_0$ take the list of tags
+\begin{equation}\label{eq:layout}
+ C_0,\quad V\setminus C_0\text{ in topological order},\quad C_0 ,
+\end{equation}
+with arbitrary orders on the two copies of $C_0$.
+Replace each tag $x$ by a full cover of the preceding level with coordinate $x$ appended.
+Every arc has its tail before its head in some choice of occurrences, which suffices by independence of the children.
+This gives the upper bound with a minimum set.
+
+Conversely, project any full cover onto each tag $x$ and strip that tag.
+Let $t_x$ be the smallest prefix length in the original cover for which this projection covers the preceding level.
+It exists by the one-part words, and the $t_x$ are distinct.
+Mark the heads $y$ of arcs $x\to y$ with $t_x>t_y$.
+They form a feedback vertex set since all remaining arcs increase in time.
+For such an arc some inner word tagged $x$ cannot finish before position $t_x$ (positions start at one).
+Its concatenation with every inner word tagged $y$ is required.
+Thus after $t_y$ the projection onto $y$ again covers the preceding level.
+The projected prefixes and these extra suffixes are disjoint pieces, at least $b+\tau(G)$ in number.
+Induction gives the lower bound.
+\end{proof}
+
+\subsection{A stronger induction statement}
+Assume now that $G$ has a directed cycle cover, specified by a permutation $\pi$ with $x\to\pi(x)$ for every $x$.
+Section~\ref{sec:hard} removes this assumption on the source problem.
+There is a distribution on $\mathcal P_i$ in which each fixed slot is uniform on $V^i$.
+Choose the outer arc $(x,\pi(x))$ with $x$ uniform, and draw independent children recursively.
+The head is also uniform, proving the assertion by induction. Slots within a word need not be independent.
+
+Use the timed input of section~\ref{sec:transfer}, with a fixed positive integer $s_0$. On an interval $I$ let $U_I$ be the emitted word. Assign a nonnegative rational $E_{h,z}$ to each slot $h\in\{1,\ldots,L_i\}$ and letter $z\in V^i$.
+For a rational $\theta>0$, let $\mathsf P_i(I,E,\theta)$ mean that every $X=x_1\cdots x_{L_i}\in\mathcal P_i$ and every avoiding partition of $I$ satisfy
+\begin{equation}\label{eq:pred}
+ \sum_{h=1}^{L_i} E_{h,x_h}+
+ \sum_{j,h=1}^{L_i}\sum_{t\in D_j}\mu_{x_h}(t)\psi_t(|j-h|)\ \ge\ \theta .
+\end{equation}
+The table $E$ accounts for contributions from outside a subproblem.
+There is no condition on a word with no avoiding partition. In particular, $\mathsf P_i$ tests only the full-length words, whereas the output must cover all words, including the shorter ones.
+Write $c_i=1+2i+(2^i-1)/(6s_0)$.
+
+\begin{theorem}[Timed rounding]\label{thm:round}
+Under the cycle cover and single-letter support assumptions, $\mathsf P_i(I,E,\theta)$ suffices to construct a word covering all of $\mathcal Y_i(G)$ of length at most
+\begin{equation}\label{eq:ind}
+ |U_I|+\frac{3 L_i}{\theta}
+ \left(c_i\sum_z\mu_z(I)+\sum_{h,z}E_{h,z}\right).
+\end{equation}
+The algorithm is polynomial in the explicit product family and timed input sizes.
+\end{theorem}
+\begin{proof}
+At $i=0$ output the unique letter. If it was never emitted, \eqref{eq:pred} for the only partition gives $E_{1,z}+\sum_{t\in I}\mu_z(t)\psi_t(0)\ge\theta$. Since $\psi_t(0)\le 13/12<3$, the bound follows.
+This also covers empty $I$.
+
+Let $i\ge1$ and $p=L_{i-1}$. For later accounting put $\lambda=3L_i/\theta=3p/(\theta/2)$. For each tag $x$ keep all time indices, retaining just emissions and masses of letters $(z,x)$ and stripping their last coordinate. Throughout this recursion the global $s_0$ and the kernels of retained masses stay fixed. In particular, the recursive statement does not require $s_0\le L_i$.
+For $1\le h\le p$ define two child tables \emph{before choosing any cut} by
+\begin{align}
+ E^{x,L}_{h,z}&=E_{h,(z,x)}+\sum_{s\in I}\mu_{(z,x)}(s)\psi_s(p+1-h),\label{eq:left}\\
+ E^{x,R}_{h,z}&=E_{p+h,(z,x)}+\sum_{s\in I}\mu_{(z,x)}(s)\psi_s(h).\label{eq:right}
+\end{align}
+The sums use the entire parent interval. In particular, neither table depends on how the slots on the opposite side of a cut will be chosen.
+Write $I=[a,b')$. At cut $a\le t\le b'$ let $P_x(t)$ be the child predicate with threshold $\theta/2$ on $[a,t)$ with table $E^{x,L}$.
+Let $S_x(t)$ use the same threshold on $[t,b')$ with $E^{x,R}$.
+
+\paragraph{Cut implication}
+For every arc $x\to y$ and every cut,
+\begin{equation}\label{eq:or}
+ P_x(t)\ \lor\ S_y(t).
+\end{equation}
+Otherwise concatenate two violating full child words, restoring the tags, and their avoiding partitions.
+This gives a full parent word and an avoiding partition.
+For a left letter at position $h$ its contribution from all right intervals is at most the new term of \eqref{eq:left}.
+The intervals are disjoint, the nearest right slot is $p+1$, and $\psi_s$ is nonincreasing in distance.
+For a right letter at $p+h$ the nearest left slot is $p$, yielding \eqref{eq:right}. Within either child all slot differences are preserved.
+Thus the parent cost is at most the sum of the two child costs, strictly less than $\theta$.
+
+The predicate is preserved on extending an interval with tables fixed.
+Indeed a violating partition on the larger interval restricts to a violating partition on the smaller one.
+Also, adjoining a blank round at the end cannot turn a failure into success, since the last part of a violating partition can absorb it.
+If $P_x(t)$ first holds at $t>a$, round $t-1$ must therefore carry an emission or positive mass with tag $x$. Single-letter support makes these first success cuts distinct across tags. Success at the empty prefix is handled separately.
+
+\paragraph{Cost of two disjoint recursive pieces}
+Write $U_I^x$ for the projected emissions with tag $x$, and put
+\[
+ B_x=|U_I^x|+\lambda\left(c_i\sum_z\mu_{(z,x)}(I)
+                  +\sum_{h=1}^{2p}\sum_z E_{h,(z,x)}\right).
+\]
+The $B_x$ sum to the right side of \eqref{eq:ind}.
+At a common cut, the inductive cost of a successful prefix and a successful suffix for this tag is at most $B_x$.
+This bound also holds if only one piece is taken.
+Both child bounds use the same multiplier $\lambda$.
+The emissions and internal masses split across disjoint times, while the old table splits across disjoint slots.
+For each round $s$ the extra coefficients in both tables together sum to
+\begin{equation}\label{eq:window}
+ \sum_{h=1}^p\big(\psi_s(p+1-h)+\psi_s(h)\big)
+ =2\min\{p,\delta_s\}\left(\frac1{\delta_s}+\frac1{12s_0}\right)\le 2+\frac p{6s_0}=c_i-c_{i-1}.
+\end{equation}
+In particular,
+\[
+ \sum_{h,z}(E^{x,L}_{h,z}+E^{x,R}_{h,z})
+ \le \sum_{h,z} E_{h,(z,x)}
+        +(c_i-c_{i-1})\sum_z\mu_{(z,x)}(I).
+\]
+Here the left sum runs over $p$ slots and the first right sum over $2p$. The remaining coefficient $c_{i-1}$ pays for the internal child masses once, because the child time intervals are disjoint.
+Keeping only a reciprocal distance bound would instead incur a harmonic sum at this step.
+
+\paragraph{Empty intervals}
+Let $A_0$ contain the tags with $P_x(a)$ or $S_x(b')$ true.
+On the corresponding empty interval every full child word has table cost at least $\theta/2$.
+For the corresponding table $F$, take expectation over a random full child word $Z$ with the uniform slot marginals above. Then
+\[
+ \theta/2\le\mathbb E\sum_{h=1}^{p} F_{h,Z_h}
+ =b^{-(i-1)}\sum_{h,z}F_{h,z}.
+\]
+This uses only the marginal distribution at each slot.
+The table estimate just proved bounds this sum by the mass and table portion of $B_x$ before multiplication by $3L_i/\theta$.
+Hence
+\[
+ B_x\ \ge\ 3 p b^{i-1}.
+\]
+A cover of the child family costs at most $p b^{i-1}$ by repeating its entire alphabet $p$ times.
+Thus $B_x$ pays for two such covers tagged $x$ and one more with any tag.
+
+For $x\notin A_0$ let $t_x$ be the first success cut of $P_x$, or $\infty$ if there is none.
+For $t_x=\infty$, \eqref{eq:or} at $b'$ puts \emph{every} out-neighbor in $A_0$.
+Pay for one child cover tagged $x$ using the third allowance of $\pi(x)$.
+Distinct such tags use distinct allowances because $\pi$ is injective. No tag in $A_0$ has to supply more than one extra cover. The cycle cover serves both this accounting and the uniform marginals above.
+
+\paragraph{Ordering the pieces}
+For each remaining tag, with finite $t_x$ and $x\notin A_0$, take its recursive prefix cover.
+If $S_x(t_x)$ holds, also take its recursive suffix cover and mark $x$. Otherwise leave $x$ unmarked and use only the prefix.
+Let $C_0$ consist of the marked tags and $A_0$.
+Outside $C_0$, order finite tags by increasing $t_x$ and then place the infinite tags last.
+For an arc between finite remaining tags with $t_x>t_y$, applying \eqref{eq:or} at $t_y$ would mark $y$.
+Infinite tags have no outgoing arcs outside $A_0$.
+Thus the indicated order is topological.
+Use \eqref{eq:layout} with these pieces, tagging the two covers of each duplicated vertex for its first and last occurrences.
+Every one-part and two-part constraint is covered.
+The construction orders the resulting words freely. The disjoint time pieces certify their lengths, with no requirement that the output preserve the order of the original emissions. The total cost is at most $\sum_x B_x$.
+
+\paragraph{Effectivity}
+For a fixed full word, precompute the cost of assigning each subinterval to each slot $j$, summing its mass contributions over all $h$ in \eqref{eq:pred}.
+Forbid intervals containing an emission of $x_j$.
+Minimize by successive slots and right endpoints, trying every preceding cut including equality.
+Add the fixed table cost and enumerate the full words to test a predicate.
+There are at most $(|I|+1)^2$ subintervals per slot. The minimum is $+\infty$ if no avoiding partition exists. All candidate cuts can thus be scanned in polynomial time.
+There are at most $(2b)^j$ calls at recursion depth $j$, and $(2b)^i\le (b^i)^2$ while all $b^i$ singletons are explicit.
+The tables use sums of input rationals scaled by the radii and $12s_0$ and thresholds halved at most $i$ times, with polynomial bit length.
+\end{proof}

@@ -1,0 +1,116 @@
+\section{What the scalar deficit misses}\label{sec:defect}
+Before trying to round the timed data, one might simply count the number of letters lost.
+For $T<B$ let $d(X,U)=|X|-\operatorname{LCS}(X,U)$, using longest common subsequence length, and put $a_{j,\ell}=|\{t:p_t\in A_{j,\ell}\}|$.
+
+\begin{proposition}[Scalar deficit]\label{prop:defect}
+In any successful short plan, for every active word with $d(X,U)>0$ and every scale,
+\begin{equation}\label{eq:deficit}
+ \sum_{j\in X} a_{j,\ell}>\frac{K}{90}d(X,U).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use the variant $u=R$.
+For one traveler retain those letters with at least $R/2$ intact pairs.
+The intervals of increments from Lemma~\ref{lem:order} are ordered and disjoint across retained letters, so the retained subsequence embeds.
+At least $d(X,U)$ letters were dropped.
+Each lost at least $R-(R/2-1)>R/2$ segments.
+The per-round capacity in \eqref{eq:count} thus gives more than $d(X,U)Rm^2/(2\cdot45m/g)=d(X,U)K/90$ rounds, all in the claimed sets.
+This proof also applies when $s_0=1$ and only the original lists are present.
+\end{proof}
+
+\begin{proposition}[A closed walk passing the scalar test]\label{prop:weak}
+For $L=2^r\to\infty$, $s_0=\lceil L/r\rceil$ and $J=1080L(6+13r)$, there are repetition-free catalogues and closed walks with waits passing \eqref{eq:deficit} for every word and scale, yet
+\[
+ T=o\bigl(K\scs(\mathcal X)\bigr).
+\]
+The same walks fail \eqref{eq:timed}.
+\end{proposition}
+\begin{proof}
+Set $h=\lfloor\sqrt L\rfloor$, $N=L^4$. Use $L-h$ filler letters followed in the alphabet order by $N$ core letters, so $k=N+L-h$.
+Take every length-$h$ sequence of distinct core letters, each preceded by the same ordered list of all fillers. Add all singletons and activate every word.
+Any covering word has length at least $\sum_{j=0}^{h-1}(N-j)$.
+Indeed after a greedy prefix of $j$ core letters, choose the previously unused core letter whose next appearance is latest.
+All such next appearances exist because every extension to length $h$ is required, and they cost at least $N-j$ further positions in the worst case.
+
+Walk from $0$ to $4kW$ and back by unit steps $R/2$ times.
+On the first outward passage wait $\lfloor Kh/90\rfloor+1$ rounds at $b_{0,0}+m_\ell$ for each $\ell$.
+These are offsets of the first filler.
+Each excursion gives exactly $W$ positive increments per letter.
+The emitted word is one ordered alphabet.
+The deficit of every padded word is at most $h$, so the waits alone suffice in \eqref{eq:deficit}. All singletons are covered.
+Yet
+\[
+ T=4kK+J(\lfloor Kh/90\rfloor+1)=o(KNh),
+\]
+since $h\to\infty$ and $J=o(N)$. Also $T<B$ for large $L$.
+
+Choose a padded word with the first two core letters $a,b$ in decreasing alphabet order.
+Give all rounds strictly before the only emission of $a$ to its slot, and all remaining rounds to the slot of $b$.
+The emission of $b$ is earlier, so this partition, empty elsewhere, is avoiding.
+The waits have radius one and contribute zero to \eqref{eq:timed} for large $L$, since their letter is at distance at least $L-h$ from both slots.
+Apart from waits, a letter receives at most $4RW=4K$ departures in its entire offset interval over all excursions.
+Since $\psi_t(d)\le2/(1+d)+1/(12s_0)$, summing the two harmonic bounds shows that the remaining contribution is $O((1+\log L+L/s_0)/J)$.
+The total tends to zero.
+\end{proof}
+
+The counterexample concerns a necessary numerical test on walks.
+It supplies no successful motion plan. Its family lacks the one-part closure of the products.
+Thus the scalar test alone on the original product family remains a separate question.
+The positive result uses both a modified map and the distribution of charges in time.
+
+
+\begin{proposition}[A linear barrier for the two walk tests]\label{prop:linear}
+For any $1\le s_0\le L$ and every positive integer sequence $J=o(L)$, $L=2^r\to\infty$, there are closed walks on the complete product instances passing both \eqref{eq:deficit} and \eqref{eq:timed}, with \eqref{eq:budget}, for which $T=o(K\scs(\mathcal Y_r(K_b)))$.
+\end{proposition}
+\begin{proof}
+Take $b\ge L$ and $k=b^r$. Make $2L$ excursions from $0$ to $4kW$ and back.
+On \emph{every} outward passage wait
+\[
+ H=\lfloor K/(90L)\rfloor+1
+\]
+rounds at every $b_{j,0}+m_\ell$, over all $k$ letters and $J$ scales.
+For large $r$, $2L<R/2$, so the emitted word is empty.
+Each letter at each scale receives at least $2LH>K/90$ departures, proving \eqref{eq:deficit}.
+The budget follows by disjointness.
+
+Fix any word of length $d\le L$ and any partition into $d$ intervals.
+At most $d-1$ excursions have an interior cut, leaving at least $L$ whole excursions, each contained in some single interval $D_i$.
+Within such an excursion consider only the waits at centers of $x_i$ displaced by $m_\ell$.
+Their radii are one, so their contribution to \eqref{eq:timed} is at least $2160 JH/(JK)>24/L$.
+Summing proves the timed test even if one enforces it separately at each scale with the normalization $2160/K$.
+
+Finally,
+\[
+ \frac{T}{KkL}=\frac{16}{R}+\frac{2JH}{K}
+ =O(1/R+J/L)=o(1).
+\]
+By \eqref{eq:value}, $\scs(\mathcal Y_r(K_b))=(2b-1)^r=kL(1-1/(2b))^r=\Omega(kL)$, since $b\ge2^r$.
+This also gives $T<B$ eventually.
+\end{proof}
+Together with Corollary~\ref{cor:full}, this leaves a logarithmic factor between a sufficient scale count and the obstruction for these tests.
+It gives no lower bound on how many scales a different analysis of legal motions might require.
+
+\begin{proposition}[Cost of reducing the number of variants]\label{prop:variants}
+On the complete products with $b\ge L$, if $Js_0=o(L^2)$, then the timed test \eqref{eq:timed} and the budget \eqref{eq:budget} alone admit closed walks of length $o(K\scs(\mathcal Y_r(K_b)))$.
+\end{proposition}
+\begin{proof}
+Put $h=\lceil\sqrt{Js_0}\rceil$. Use $hR/2$ excursions as in Proposition~\ref{prop:weak}, giving $h$ ordered alphabets.
+On the first outward passage wait
+\[
+ H=\left\lfloor\frac{Ks_0}{180(h+1)}\right\rfloor+1
+\]
+rounds at $b_{j,0}+15RLm_\ell$ for each letter $j$ and scale $\ell$.
+These offsets are in $A_{j,\ell}$ and have radius $L+1$.
+Every word admitting an avoiding partition has at least $h+1$ letters.
+Regardless of the partition, all its letters' waits contribute with weight at least $1/(12s_0)$.
+Thus the timed sum is at least
+\[
+ (h+1)JH\cdot\frac{2160}{JK}\cdot\frac1{12s_0}>1.
+\]
+The walk budget holds and
+$T=4hkK+kJH=O(kKh)=o(kKL)$ since $J\le K$ and $h=o(L)$.
+Use the same exact value as in Proposition~\ref{prop:linear}.
+\end{proof}
+This last obstruction exploits the additive term in $\psi_t$.
+We do not assert the scalar deficit bound for these walks.
+For the timed test alone, the choice in \eqref{eq:catalog} achieves the correct asymptotic order of the total number of regions per word.

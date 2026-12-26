@@ -1,0 +1,23 @@
+cff-version: "1.2.0"
+message: "Please cite the manuscript and specify the version you consulted."
+title: "Hardness of Approximating Makespan on Fully Occupied Four-Row Grids"
+authors:
+  - family-names: "Wei"
+    given-names: "Wenhao"
+    affiliation: "Faculty of Robot Science and Engineering, Northeastern University, Shenyang, China"
+version: "1"
+date-released: "2026-12-26"
+url: "https://github.com/Waystom/four-row-mapf-hardness"
+preferred-citation:
+  type: unpublished
+  title: "Hardness of Approximating Makespan on Fully Occupied Four-Row Grids"
+  authors:
+    - family-names: "Wei"
+      given-names: "Wenhao"
+      affiliation: "Faculty of Robot Science and Engineering, Northeastern University, Shenyang, China"
+  year: 2026
+  date-released: "2026-12-26"
+  version: "1"
+  pages: 28
+  notes: "Research manuscript, version 1, December 26, 2026. Not peer-reviewed."
+  url: "https://github.com/Waystom/four-row-mapf-hardness/blob/v1/paper.pdf"

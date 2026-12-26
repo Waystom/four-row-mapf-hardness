@@ -1,0 +1,143 @@
+\section{The approximation exponent on the encoded family}\label{sec:profile}
+Let $\mathcal R$ denote precisely the instances of \eqref{eq:catalog} over all loopless digraphs $G$ admitting a cycle cover and integers $b\ge2,r\ge1$.
+Use canonical coordinates with the starts as label names.
+Fix lexicographic order for words, increasing scale within a word and increasing variant within a scale, and the orientation of Figure~\ref{fig:grid}.
+The set $\mathcal R$ is a promise on the goals as well as on the map.
+Our algorithmic upper bounds in this section apply to this promise only.
+
+\subsection{Recovering the parameters and a feedback vertex set}
+\begin{lemma}\label{lem:parse}
+Membership in $\mathcal R$ and a valid triple $(G,b,r)$ can be determined in time polynomial in the explicit instance size.
+\end{lemma}
+\begin{proof}
+Enumerate $2\le b\le n$, $1\le r\le\lfloor\log_2 n\rfloor$, discarding $b^r>n$.
+No correct pair is lost since every tuple has a singleton region.
+For each pair compute the complete catalogue count by \eqref{eq:q} with $|E|=b(b-1)$, and the parameters in \eqref{eq:catalog} and \eqref{eq:params}, including $s_0=\lceil 2^r/r\rceil$.
+Cap all size calculations at $n+1$, using repeated squaring with saturation for powers.
+Discard a pair as soon as $q$, $W$, $M$ or $n_0$ exceeds $n$.
+Compute $b(b-1)$ before applying the cap. All growing products and powers can then be capped safely.
+Generate the complete catalogue and the map for surviving pairs, rejecting any map or start mismatch.
+Read the candidate arcs by the tests in section~\ref{sec:uniform}.
+Reject graphs without a cycle cover by the matching test. Reconstruct the entire goal permutation from this digraph and require exact equality, including passive regions and return labels.
+Accept any verified triple.
+There are polynomially many tests and after the size checks every reconstruction has polynomial cost.
+\end{proof}
+
+\begin{lemma}[Solution conversion]\label{lem:root}
+For a fixed triple, a feedback vertex set $C_0$ gives a plan of length at most $118K(b+|C_0|)^r$.
+From a successful plan of length $T$ one can find a feedback vertex set $C_*$ with
+\begin{equation}\label{eq:root}
+ b+|C_*|\ \le\ (T/K)^{1/r}.
+\end{equation}
+Both conversions are polynomial in the explicit map and witness sizes.
+\end{lemma}
+\begin{proof}
+For the first direction, substitute the order \eqref{eq:layout} recursively at every level with the middle in topological order, then use Theorem~\ref{thm:transfer}(i).
+For the reverse direction apply Corollary~\ref{cor:full} to obtain a full cover of length $s_r\le T/K$.
+Use the prefix and suffix split of Lemma~\ref{thm:repair} on this cover.
+At level $i>1$ the marked heads give a feedback vertex set $C_i$ and $b+|C_i|$ disjoint pieces, each projecting to a full level-$(i-1)$ cover.
+Keep a shortest piece of length $s_{i-1}$, so $(b+|C_i|)s_{i-1}\le s_i$.
+At level one the same rule using first occurrences gives $C_1$ with $b+|C_1|\le s_1$.
+Multiplication yields $\prod_{i=1}^r (b+|C_i|)\le T/K$.
+Return a smallest one of these $r$ sets.
+\end{proof}
+The last step is a specialization of the root extraction method for powers of labeled scheduling instances \cite[technical report, Section~4]{bhatia}.
+Here it follows the trajectory decoder and constructive completion.
+
+\subsection{An explicit polynomial-time upper bound}
+\begin{theorem}\label{thm:upper}
+There is a polynomial-time approximation on $\mathcal R$ with ratio
+\[
+ O\!\left(\frac{\log n}{(\log\log n)^3}\right).
+\]
+\end{theorem}
+\begin{proof}
+Recover a triple by Lemma~\ref{lem:parse}.
+If $b\le2^r$, enumerate vertex subsets and test acyclicity of each complement.
+This is polynomial in $n$ by \eqref{eq:blow}.
+An optimal feedback vertex set gives approximation factor at most $118$ by Lemma~\ref{lem:root} and \eqref{eq:sandwich}.
+
+Otherwise use all vertices as a feedback vertex set.
+Its ratio for the augmented cost $b+|C_0|$ is at most $2$.
+The plan has approximation factor at most $118\cdot 2^r$.
+Since $2^r<b$, we have $r=O(\log b)$ and
+\[
+ (\log\log n)^3=O((r+\log\log b)^3)=O(r^2\log b).
+\]
+Here $r^3=O(r^2\log b)$ and $(\log\log b)^3=O(\log b)$ for large $b$.
+Equation~\eqref{eq:blow} now gives
+$2^r=O(\log n/(\log\log n)^3)$.
+All ratios are asymptotic, with a constant covering bounded $n$.
+\end{proof}
+
+\subsection{An exact relation between approximation exponents}
+We can describe what further improvement on this particular family would require, without assuming a specific hardness conjecture.
+Define the augmented cost of a feedback vertex set to be $b+|C_0|$.
+For each rational $d\ge1$ let $\rho_d$ be the infimum of worst-case approximation factors for this cost among deterministic algorithms running in time $\exp(O((\log b)^d))$ on cycle-covered digraphs of order $b$. Each candidate is a single algorithm valid uniformly over all sizes $b\ge2$.
+The range is $1\le\rho_d\le2$.
+Let $\beta_{\mathcal R}$ be the infimum of $\alpha\ge0$ for which a deterministic polynomial-time $O((\log n)^\alpha)$ approximation exists on $\mathcal R$.
+
+\begin{theorem}[Time and approximation on the encoded family]\label{thm:profile}
+With these conventions,
+\begin{equation}\label{eq:profile}
+ \boxed{\displaystyle
+ \beta_{\mathcal R}
+  = \sup_{\substack{d\in\mathbb Q\\d>1}}
+     (1-1/d)\log_2\rho_d .}
+\end{equation}
+
+\end{theorem}
+\begin{proof}
+Write $B_*$ for the right side and $h=\lceil\log_2 b\rceil$.
+
+\paragraph{From a planner to a source algorithm}
+Suppose a planner has factor $O((\log n)^\alpha)$.
+Fix rational $1<e<d$ and take the least positive $r$ with $2^r\ge h^{e-1}$.
+The comparison uses integer powers after clearing the fixed denominator.
+For growing $b$, we have $r=(e-1)\log_2 h+O(1)$ and
+$\log n=\Theta_e(h^e(\log h)^2)=O_d(h^d)$, where constants may depend on both choices.
+A polynomial-time call to the planner and Lemma~\ref{lem:root} therefore fit the source time bound for $d$.
+By \eqref{eq:sandwich} the source approximation ratio is at most
+\[
+ \bigl(118\,C(\log n)^\alpha\bigr)^{1/r}
+ \ \longrightarrow\ 2^{\alpha e/(e-1)}
+\]
+for a suitable fixed $C$.
+Any constant slack absorbs the convergence error and finitely many small sizes can be solved exactly.
+Thus $\rho_d\le2^{\alpha e/(e-1)}$.
+Let $e$ approach $d$ from below to obtain $B_*\le\alpha$.
+The strict slack $e<d$ absorbs the growing factor $(\log h)^2$ in the time bound.
+
+\paragraph{From a finite set of source algorithms to a planner}
+Fix $\delta>0$ and choose an integer $m$ with $1/m<\delta$.
+For $j=0,\ldots,m-1$ set $u_j=j/m$ and $d_j=1/(1-u_j)$.
+Choose a source algorithm at each of these finitely many exponents whose ratio $\eta_j\le2$ satisfies $\log_2\eta_j\le\log_2\rho_{d_j}+\delta$.
+This uses the definition of infimum and the option of returning all vertices.
+The choices are fixed as part of a single algorithm for this $\delta$.
+
+After parsing the instance, write $H=2^r h$ and $u=\log(2^r)/\log H$.
+Choose the largest $j$ with $u_j\le u$.
+The exact test is $h^j\le2^{r(m-j)}$, also valid for $h=1$.
+Then $0\le u-u_j\le1/m$ and $h^{d_j}\le H$.
+The chosen algorithm runs in $\exp(O(H))$, polynomial in $n$ by \eqref{eq:blow}.
+Lemma~\ref{lem:root} converts its set to a plan of ratio at most
+\[
+ 118\eta_j^r
+ =118H^{u\log_2\eta_j}
+ \le118H^{B_*+\delta+1/m}
+ =O((\log n)^{B_*+2\delta}).
+\]
+Indeed $u_j\log_2\rho_{d_j}\le B_*$, including $u_0=0$, and $\log_2\eta_j\le1$.
+Taking the infimum and letting $\delta$ decrease proves the reverse inequality.
+
+\end{proof}
+
+\begin{corollary}\label{cor:critical}
+If $\NP\not\subseteq\QP$, then $\beta_{\mathcal R}=1$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:half} excludes every fixed exponent in $(0,1)$ on $\mathcal R$, and hence also exponent zero. This gives $\beta_{\mathcal R}\ge1$.
+Theorem~\ref{thm:upper} gives the reverse bound.
+\end{proof}
+Equality of infimum exponents does not determine subpower factors, including powers of $\log\log n$.
+The upper bound for $\mathcal R$ gives a limitation on what hardness can follow from the current family alone.

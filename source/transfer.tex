@@ -1,0 +1,481 @@
+\section{A timed condition for a family of words}\label{sec:transfer}
+Let $\Sigma=\{0,\ldots,k-1\}$ with $k\ge2$.
+A word covers a family if each member occurs as a subsequence.
+Write $\scs(\mathcal X)$ for the minimum length of such a word, with $\scs(\varnothing)=0$.
+Fix a catalogue $\mathcal U$ of $q\ge1$ distinct nonempty words of length at most the positive integer $L$, with no repeated letter within a word.
+Any subfamily $\mathcal X\subseteq\mathcal U$ may be declared active.
+Assume $L\le k$. Choose integers $J\ge1$ and $1\le s_0\le L$ for the number of geometric scales and the number of variants per scale, respectively.
+
+Time is a finite interval of integer rounds. At each round there may be an emission of one letter, and there are nonnegative rational masses $\mu_j(t)$ for letters $j$.
+At most one distinct letter is present in a round, counting both kinds of data.
+A round with positive mass also carries a positive integer radius $\delta_t$. Put $\delta_t=1$ for rounds with zero mass.
+For an integer distance $d\ge0$ use the weight
+\[
+ \psi_t(d)=\mathbf1_{\{d\le\delta_t\}}\left(\frac1{\delta_t}+\frac{1}{12s_0}\right).
+\]
+Write $U$ for the emissions in order and $\mu_j(D)=\sum_{t\in D}\mu_j(t)$.
+For a nonempty word $X=x_1\cdots x_d$ with distinct consecutive letters, an \emph{avoiding partition} divides the rounds into $d$ consecutive intervals $D_1,\ldots,D_d$, possibly empty, such that $x_i$ is never emitted in $D_i$.
+For these words, such a partition exists precisely when $X$ is absent as a subsequence of $U$.
+Indeed the first position of an embedding would have to lie after $D_1$, the second after $D_2$, and so on.
+Conversely, match greedily and cut just before each matched emission, putting the remaining rounds in the first unmatched slot and leaving later intervals empty. Each matched emission starts the next slot, whose required letter is different.
+
+\begin{theorem}[Transfer with a common map]\label{thm:transfer}
+For each $(k,L,J,s_0,\mathcal U)$ one can construct a single induced four-row grid $Q$ with a fixed labeled start and a positive integer $K$.
+The grid has one hole and bandwidth exactly three.
+It is biconnected and outerplanar, with maximum degree three.
+For every active set $\mathcal X$ one can specify a goal permutation on this same start with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+\item A covering word of length $s$ for $\mathcal X$ gives a legal plan of at most $118Ks$ rounds.
+\item Every successful plan of length $T$ gives either a covering word of length at most $T/K$ or timed data satisfying
+\begin{equation}\label{eq:budget}
+ |U|+\frac J{2160}\sum_j\mu_j([0,T))\ \le\ T/K .
+\end{equation}
+For every active $X=x_1\cdots x_d$ and \emph{every} avoiding partition,
+\begin{equation}\label{eq:timed}
+ \boxed{\displaystyle\sum_{i,h=1}^d\sum_{t\in D_i}\mu_{x_h}(t)\psi_t(|h-i|)\ \ge\ 1 .}
+\end{equation}
+Given the instance and construction parameters, the decoder reads only the timed trajectory of one designated label. It assumes that the plan is legal and successful.
+\end{enumerate}
+For $n=|V(Q)|$ we have $\log n=\Theta(\log q+J\log(kL))$.
+Construction and conversions take polynomial time in $n$ and the explicit input witness size.
+\end{theorem}
+
+The weight in \eqref{eq:timed} distinguishes the slot $i$ that needed motion from the slot $h$ whose shortcut supplied it.
+A mass can reach only a window of slots. The first weight term decreases inversely with the radius. The second pays for rounding the number of variants to an integer. We need not add inequalities for distinct words.
+Sections~\ref{sec:map}--\ref{sec:reverse} prove the transfer.
+Section~\ref{sec:strings} explains how to use the timed data.
+
+\section{The common map and its bandwidth}\label{sec:map}
+We first work with path indices. The grid embedding will preserve these indices along its reference cycle.
+\subsection{Layout on a reference path}
+All intervals of positions and offsets below are integer intervals.
+We use the following parameters throughout the construction.
+\begin{equation}\label{eq:params}
+\begin{aligned}
+ R&=4k,& J&\ge1,& A&=4096 R^2 L,\\
+ w&=A^{J+1},& W&=w^2,& d_0&=W/(8R),\\
+ K&=RW,& B&=LkK,& M&=100B.
+\end{aligned}
+\end{equation}
+For each letter $j$ reserve $I_j=[4jW,(4j+4)W)$.
+Replace $j$ by a list of $R$ pairs of offsets, indexed by $0\le v<R$, in increasing order of $v$.
+\begin{equation}\label{eq:offset}
+ b_{j,2v}=(4j+1)W+v d_0,\qquad
+ b_{j,2v+1}=(4j+3)W+v d_0 .
+\end{equation}
+These integers are separated by at least $d_0$ and lie more than $7W/8$ from the boundary of their letter interval.
+Use $s_0$ different prefix lengths, sampled deterministically from the last quarter of the list,
+\[
+ \mathcal V=\left\{R-\left\lfloor\nu k/s_0\right\rfloor:0\le\nu<s_0,\ \nu\in\mathbb Z\right\}\subseteq (3R/4,R].
+\]
+They are distinct since $s_0\le k$. In variant $u$, take the first $u$ pairs for \emph{each} letter of the catalogue word $X$.
+Concatenating these prefixes gives $b_0,\ldots,b_{S-1}$ with $S=2u|X|$.
+These offsets are distinct since $X$ has no repeated letter.
+Changing $u$ moves the segment index of every later letter while preserving the shared list of visits.
+
+Start with a path of $n_0=qJs_0 M$ edges indexed from vertex $0$ to vertex $n_0$.
+Assign one region to each $(X,\ell,u)\in\mathcal U\times\{1,\ldots,J\}\times\mathcal V$ in a fixed order, independent of activity.
+Region $i$, beginning at $i=0$, has center $c=(i+1/2)M$.
+In a region use coordinates relative to $c$ and set
+\begin{equation}\label{eq:scale}
+ m=m_\ell=w A^\ell,\qquad g=g_\ell=w/A^\ell,\qquad
+ \Delta=10Sm .
+\end{equation}
+For each segment $0\le s<S$, put a chord from $c+b_s+y$ to $c+b_s+y+3$ for every
+\begin{equation}\label{eq:chords}
+ y\in g\mathbb Z\cap[10sm-2m,\ 10(s+1)m+2m].
+\end{equation}
+Call this set of chords bank $s$.
+Each chord and the three path edges between its endpoints form a square.
+
+Every vertex starts with its own label.
+For $X\in\mathcal X$, the goal of label $c+z$ is
+\begin{equation}\label{eq:goal}
+ c+\begin{cases}
+ z+\Delta & 0\le z<m,\\
+ z-m & m\le z<\Delta+m,\\
+ z & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Here the last case concerns labels in this region only.
+Call the first $m$ labels the travelers.
+All labels outside active goal blocks have their starting vertex as goal.
+A passive region keeps every chord and imposes no intermediate restriction.
+
+The spacings give $g\mid w$, $g\mid m$, $g\ge A$, $mg=W$, and $w<m\le W/A$.
+Since $S\le2RL$,
+\begin{equation}\label{eq:separation}
+ \Delta+2m+3<32RLm\le W/(128R)=d_0/16 .
+\end{equation}
+Every chord endpoint lies in $c+(0,4kW)$ and every changed goal in $c+[0,W)$.
+Chord starts are separated by at least $g$ within a bank, by more than $7d_0/8$ between banks of the same region, and by at least $M-4kW$ across regions.
+In particular, consecutive starts are at least five path edges apart.
+The first and last few path edges are ordinary edges.
+
+\subsection{Realization by open cells}
+Draw the path starting at $(0,2)$ and moving one column right per ordinary edge.
+Replace every three-edge arc spanned by a chord by the detour
+\[
+ (x,2),\ (x,3),\ (x+1,3),\ (x+1,2).
+\]
+If there are $h$ chords the final column is $P=n_0-2h$.
+Continue down to $(P,0)$ via $(P,1)$, along row zero to $(0,0)$ and up via $(0,1)$ to the start.
+This gives a reference Hamiltonian cycle $C$ of length
+\begin{equation}\label{eq:size}
+ n=n_0+P+4=\Theta(n_0),
+\end{equation}
+since the $h$ four-vertex arcs are disjoint and avoid the ends, so $4h\le n_0$.
+We use arc length along $C$ modulo $n$ for all label coordinates.
+In particular, inserting the return path preserves every coordinate from $0$ through $n_0$.
+All new labels have identity goals. Figure~\ref{fig:grid} shows how the return path closes the cycle.
+\begin{figure}[htb]
+\centering
+\input{figures/grid}
+\caption{An abbreviated layout. Dots are open cells. The reference cycle takes each upper detour. Dashed edges are chords. The enclosed missing cells form one hole, irrespective of the number of square faces.}\label{fig:grid}
+\end{figure}
+
+Declare exactly the visited cells open and include \emph{every} unit grid edge between them.
+Row two consists of ordinary horizontal edges and the intended chords.
+Consecutive detours start at least $5-2=3$ columns apart, so distinct pairs of cells on row three have no edge between them.
+A separation of just four before drawing would fail this test.
+Row one contains only the two end cells, with no upper detour near either end.
+This enumerates all grid adjacencies and proves that the graph is exactly $C$ plus the prescribed chords.
+
+The only bounded component of missing cells is row one in columns $1,\ldots,P-1$.
+Every missing cell on row three touches the exterior.
+The reference cycle proves biconnectivity, and the chords have distinct endpoints and pairwise disjoint short arcs.
+Consequently the maximum degree is three and drawing the chords inside a circle in cycle order gives an outerplanar embedding.
+
+\subsection{Exact bandwidth}
+The bandwidth of a graph minimizes the largest absolute endpoint difference over bijective vertex numberings by $1,\ldots,n$.
+In increasing column order, and increasing row order within each column, each column has two or three vertices.
+Vertical edges have difference one, bottom edges have difference at most three, and row-three edges have difference three.
+Row two has rank two in every interior column and rank three at each end.
+The first horizontal step on row two has difference two, the last has difference three because the penultimate column has no detour, and every interior step has difference at most three.
+
+\begin{lemma}\label{lem:bw}
+Suppose an $n$-vertex graph, $n>6$, has a Hamiltonian cycle with at least three distinct chords of cyclic distance three.
+Its bandwidth is at least three.
+\end{lemma}
+\begin{proof}
+In a bandwidth-two order, the cut after position $i$, $2\le i\le n-2$, admits only
+\[
+ (i-1,i+1),\qquad (i,i+1),\qquad (i,i+2).
+\]
+The cycle must cross a positive even number of times, hence exactly twice.
+If those two edges shared an endpoint, deleting it from the cycle would leave a spanning path on the remaining vertices with no way to cross the cut, although both sides still have vertices.
+Thus the first and third edges are forced at every cut.
+All distance-two edges of the order belong to the cycle, and positions $1,n$ also force $(1,2)$ and $(n-1,n)$.
+These $n$ edges exhaust the cycle.
+Any chord is now $(i,i+1)$ with $2\le i\le n-2$.
+The path on the cycle through position $1$ has length $i$, by following the two parity classes down to $1,2$ and using their joining edge.
+The other path has length $n-i$.
+Only $i=3,n-3$ can give cyclic distance three.
+\end{proof}
+There is at least one chord per bank since \eqref{eq:chords} contains $10sm$.
+Each region has $2u|X|>3R/2>2$ banks, so $h>2$. Thus the displayed order achieves the minimum.
+Finally \eqref{eq:params} and \eqref{eq:size} give the claimed logarithmic size since $\log W=2(J+1)\log A$.
+The map, the order and any given goal list can be generated in polynomial time in $n$ using $O(\log n)$-bit indices.
+
+\section{From a covering word to legal motion}\label{sec:forward}
+A full turn here means a one-edge rotation of all labels along $C$.
+At offset $p$, relative vertex $z$ denotes physical vertex $z+p\bmod n$.
+A forward or backward full turn adjusts $p$ by one and preserves all relative positions.
+
+\begin{lemma}[Simultaneous exchanges]\label{lem:swap}
+At any offset one may select any subset of the squares and exchange the labels on the last two vertices of each selected short arc, in three rounds.
+All other labels and the offset return to their previous values.
+\end{lemma}
+\begin{proof}
+Number each selected arc locally $0,1,2,3$ in forward order.
+First rotate its square by $(0\,1\,2\,3)$, simultaneously on all selected squares.
+Then rotate forward around the ring, taking exactly the selected chords as shortcuts and leaving the skipped interiors in place.
+Finally rotate backward on the entire cycle $C$.
+The last two rounds together send $0,1,2,3$ to $2,0,1,3$, respectively, and fix every other vertex.
+Indeed, the arrival at $3$ by shortcut is shifted back to $2$, and the skipped vertices move back one step.
+Thus the composition on each selected arc is
+$(0\,2\,1)(0\,1\,2\,3)=(2\,3)$.
+The local squares are disjoint and the shortcuts define a single simple cycle, so every round is legal.
+\end{proof}
+
+Fix a word of length $s^*$ covering the active family and choose one embedding of each active word in it.
+All copies of the same word use that embedding.
+If no word is active we return the empty plan.
+Otherwise start at offset zero, visit the $2R$ offsets of each successive letter in order, and end at zero.
+A region participates in a visit only if its chosen embedding uses that occurrence and the offset belongs to its prefix of $u$ pairs.
+In its segment $s$ it must move the travelers, currently at $[10sm,10sm+m)$ in relative coordinates about $c$, past the next $10m$ labels while preserving internal order in both blocks.
+Repeating this for the $S$ segments realizes \eqref{eq:goal}.
+
+Number the travelers from the right by $i=0,\ldots,m-1$ and the next labels from the left by $a=0,\ldots,10m-1$.
+Exchange pair $(i,a)$ in layer $i+a$.
+Before the exchange the traveler has made $a$ right moves and its partner $i$ left moves, by induction over earlier layers.
+They are adjacent with left endpoint
+\[
+ x=10sm+m-1-i+a.
+\]
+Within one layer, successive left endpoints differ by two.
+Thus $11m-1$ layers of disjoint adjacent exchanges suffice.
+
+At each visited offset $b_s$ perform $11w$ sweeps.
+A sweep visits $p=b_s,\ldots,b_s+w-1$ and returns to $b_s$.
+Inside the increasing part of a sweep, allocate each successive group of $g$ positions to one layer in this region, idling after all its layers finish.
+For an exchange with left endpoint $x$, choose the unique position in its group with $x+p-b_s\equiv 2\pmod g$.
+Then $y=x+p-b_s-2$ satisfies \eqref{eq:chords}, since
+$10sm\le x\le10sm+11m-2$ and $0\le p-b_s<w<m$.
+Consequently the edge with physical left endpoint $c+x+p$ is exactly the last edge of a selected short arc.
+
+At a single position, distinct exchanges in this bank have left endpoints differing by a nonzero multiple of $g$.
+Across regions the physical squares are disjoint.
+Combine all selections at this position into the same three rounds of Lemma~\ref{lem:swap}, even when the regions use different layer numbers.
+Full turns between positions preserve the relative state.
+Splitting a layer across positions is valid because its exchanges have disjoint endpoints.
+Since $g\mid w$, the sweeps supply $11w^2/g=11m$ complete groups in each participating region.
+Passive labels receive no net exchange and the last return to zero restores their physical positions.
+
+Each visit costs at most $11w(3w+2w)=55W$ rounds.
+The $2R-1$ gaps within a letter each have length less than $3W$.
+All gaps between letters, including the initial and final travel, cost at most $4kW(s^*+1)\le2Ks^*$ for $s^*\ge1$.
+The total is at most $(110+6+2)Ks^*=118Ks^*$.
+All embeddings can be found greedily, and the explicit schedule has polynomial size in $n+s^*$.
+
+\section{Decoding an arbitrary legal plan}\label{sec:reverse}
+We now discard the construction of the schedule.
+Fix any legal plan of length $T$ reaching the specified goals.
+We use all its labels in the analysis and will show that the decoder can read just one.
+If $T\ge B$, output $L$ copies of the alphabet in order.
+Every input word embeds by taking at most one letter from each copy and the length is $Lk=B/K\le T/K$.
+Henceforth assume $T<B$.
+
+\subsection{A common coordinate and its endpoint}
+Full occupancy makes each round a permutation.
+Apart from fixed points it consists of vertex-disjoint simple cycles of length at least three, as opposite traversals of an edge are forbidden.
+Suppressing the two internal vertices of each short arc leaves a ring with two parallel choices at each shortcut.
+An original simple cycle using both branches of a choice closes there as a square.
+Any other simple cycle winds once around the ring, using exactly one branch at each choice, since every remaining connection to the next choice is forced.
+Such a cycle meets every square at its endpoints and leaves no room for a second moving cycle.
+
+Set $p_0=0$. The increment is $+1$ or $-1$ for a winding round by orientation, and zero otherwise.
+Keep $p_t$ integral, without modular reduction.
+Relative positions on $C$ subtract this offset.
+For a chord starting at physical vertex $\beta$, subtract $p_t$ from the old physical coordinates and $p_{t+1}$ from the new ones.
+Express both results from the common origin $\beta-p_t$ as in Table~\ref{tab:images}.\par
+\begin{table}[htb]
+\centering
+\caption{Relative images of the four positions and forward crossing counts on the three internal edges in order. A winding round taking the long branch has the identity row.}\label{tab:images}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Round at this arc & $p_{t+1}-p_t$ & $0$ & $1$ & $2$ & $3$ & Forward counts\\
+\midrule
+Forward shortcut & $+1$ & 2 & 0 & 1 & 3 & $(1,1,0)$\\
+Backward shortcut & $-1$ & 0 & 2 & 3 & 1 & $(0,1,1)$\\
+Forward square & 0 & 1 & 2 & 3 & 0 & $(1,1,1)$\\
+Backward square & 0 & 3 & 0 & 1 & 2 & $(1,1,1)$\\
+No relative change & $0,\pm1$ & 0 & 1 & 2 & 3 & $(0,0,0)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+A forward shortcut sends the four positions to $\beta+3,\beta+1,\beta+2,\beta+4$ before the offset update.
+All relative changes stay in shifted arcs.
+Elsewhere physical moves equal the offset change.
+
+Expand each relative displacement monotonically along its short arc for counting purposes.
+This expansion has length at most three.
+For a row permutation $\sigma$ and internal edge $a\in\{0,1,2\}$, the forward count is
+\[
+ c_a^+=|\{i\le a:\sigma(i)>a\}|=|\{i>a:\sigma(i)\le a\}|=c_a^- .
+\]
+The equality follows by counting the images in the prefix $\{0,\ldots,a\}$.
+The last column of Table~\ref{tab:images} gives $(c_0^+,c_1^+,c_2^+)$ by direct substitution. Every entry is at most one. Since the shifted arcs are disjoint in the old frame, the same directional capacity holds on every relative edge. These crossings count expanded relative displacements, even if the corresponding physical edge is never used.
+
+\begin{lemma}[Anchoring and isolation]\label{lem:anchor}
+We have $p_T=0$.
+In any active region a traveler starting at $c+i$, $0\le i<m$, admits integer relative coordinates $z_t$ about $c$ with $z_0=i$ and $z_T=i+\Delta$.
+Every nonzero relative displacement of this traveler uses a bank of this very region.
+\end{lemma}
+\begin{proof}
+Fix a region center $c$ and the label starting at $F=c-M/2$.
+In cycle distance every center is at least $M/2$ from $F$, including across the return path.
+As $|p_t|\le T<B$, the physical edges with left endpoints $F-1+p_t,F+p_t$ stay at distance at least $49B-1$ from every center.
+All chord arcs are within $4kW$ of their own centers.
+Neither incident relative edge at $F$ can ever carry motion.
+The label stays at relative $F$ and has physical goal $F$, so $p_T\equiv0\pmod n$.
+The bound $|p_T|<B<n$ forces equality over the integers.
+
+Lift the traveler's successive relative displacements using the signed moves in Table~\ref{tab:images}.
+Then $-3B\le z_t\le m+3B$.
+Both $z_t+p_t$ and $z_{t+1}+p_t$ have magnitude at most $m+4B<5B$.
+These are the endpoints used to locate the shifted arc in the old frame.
+The actual arrival coordinate $z_{t+1}+p_{t+1}$ satisfies the same bound.
+Other centers are at distance at least $M$ and period copies at least $n$ from $c$.
+This excludes all foreign banks, including passive ones.
+Only $i+\Delta$ in this range represents the goal modulo $n$.
+\end{proof}
+
+\subsection{First crossings and a word read from the offsets}
+In a region define the core of segment $s$ by the following $m$ edge indices,
+\[
+ E_s=[10sm+4m,10sm+5m).
+\]
+For each traveler and $x\in E_s$, record the round
+\[
+ t(x)=\min\{u\in\{1,\ldots,T\}:z_u>x\}-1 .
+\]
+Thus $z_{t(x)}\le x<z_{t(x)+1}$.
+It exists by Lemma~\ref{lem:anchor}, since $i<m\le x<\Delta\le i+\Delta$.
+For one traveler these times are nondecreasing in $x$, since the first time strictly above a larger threshold cannot precede the first time above a smaller one.
+A single round can record several different edges.
+Across travelers in this region the pair $(t,x)$ is used at most once by the directional capacity.
+Every record has a witness bank $a$, an allowed $y$ for that bank and $e\in\{0,1,2\}$ satisfying
+\begin{equation}\label{eq:witness}
+ x+p_t=b_a+y+e .
+\end{equation}
+In fact the relative arc starts at $b_a+y-p_t$ about the center $c$. Its internal edges have left endpoints $b_a+y-p_t+e$. The arrival has already been corrected by $p_{t+1}$ in Table~\ref{tab:images}, so the witness equation uses the departure offset $p_t$. Lemma~\ref{lem:anchor} rules out every other region and period copy.
+
+Construct a word $U$ by maintaining a separate counter, initially zero, for each $j$.
+For every positive unit step with departure offset
+\begin{equation}\label{eq:middle}
+ p_t\in C_j=[(4j+3/2)W,(4j+5/2)W)
+\end{equation}
+increment the counter for $j$.
+On reaching $K/2$ emit $j$ and reset just that counter.
+The intervals are disjoint, so emission order is defined by time.
+For a particular traveler call segment $s$ hit if \emph{some} record for it has $|p_t-b_s|<m$.
+Otherwise that segment is missed by this traveler.
+
+\begin{lemma}[Local order]\label{lem:order}
+Fix a traveler in a copy of an active word $X=x_1\cdots x_d$ and a position $i\in\{1,\ldots,d\}$. Put $j=x_i$. Suppose all records of this traveler for the $2u$ segments of position $i$ lie in a time interval $D$.
+If that traveler misses at most $R/4$ of the segments of this letter, then $j$ is emitted in $D$.
+\end{lemma}
+\begin{proof}
+Choose a witnessing record from each hit segment. Their times are nondecreasing.
+At least $u-R/4\ge R/2$ pairs have both segments hit.
+For any such pair indexed by $v$ for letter $j$ let $l,r$ be the two chosen departure times.
+The offset at $l$ is below $C_j$, since $v d_0<W/8$ and $m\le W/A$.
+At $r$ it is above $C_j$.
+Thus $l<r$ and at least $W$ positive steps start in $C_j$ during $[l,r)$, irrespective of reversals.
+These half-open time intervals are disjoint and ordered even if two consecutive endpoints coincide.
+
+From the first intact pair's left endpoint through the last intact pair's right endpoint, excluding the latter, the counter receives at least $RW/2=K/2$ increments.
+At least one emission occurs in that interval for any initial counter remainder.
+The entire interval is contained in $D$.
+\end{proof}
+
+\begin{lemma}[Localization]\label{lem:local}
+For each record of a missed segment $s$, its witness bank $a$ in \eqref{eq:witness} satisfies
+\begin{equation}\label{eq:annulus}
+ m_\ell\le |p_t-b_a|\le32RLm_\ell.
+\end{equation}
+For a fixed word $X$, the sets of offsets allowed by \eqref{eq:annulus}, unioned over its banks at each scale, are disjoint across scales.
+Every such offset belongs to an interval $I_j$ of a letter in $X$.
+\end{lemma}
+\begin{proof}
+Since $0\le x<\Delta$ and $-2m\le y\le\Delta+2m$, equation \eqref{eq:witness} gives $|p_t-b_a|\le\Delta+2m+2<32RLm$.
+If $|p_t-b_a|<m$, then
+\[
+ y+e=x+p_t-b_a\in[10sm+3m,10sm+6m].
+\]
+For $a<s$ the upper bound is $10sm+2m+2$, and for $a>s$ the lower bound is $10sm+8m$ by \eqref{eq:chords}.
+Since $m>2$, only $a=s$ is possible.
+This would certify a hit and contradict the choice of record.
+
+At one center value the next inner radius is $A m_\ell>32RLm_\ell$.
+At different center values even the largest outer radii are at most $d_0/16$ by \eqref{eq:separation}, whereas the centers are separated by $d_0$.
+The margins in \eqref{eq:offset} keep these sets within their respective $I_j$.
+\end{proof}
+
+Figure~\ref{fig:offset} contrasts the traversals that force emissions with the distances that permit missed records.
+\begin{figure}[htb]
+\centering
+\input{figures/offsets}
+\caption{Two distinct uses of the offset. Above, an intact pair forces a traversal of the counting interval. Below, the allowed distances for missed records at one witness bank form disjoint bands. The bottom axis is schematic, with $m=m_\ell$.}\label{fig:offset}
+\end{figure}
+
+\subsection{Charging one avoiding partition}
+Fix an active $X=x_1\cdots x_d$ and an avoiding partition with cuts $0=t_0\le\cdots\le t_d=T$ and $D_i=[t_{i-1},t_i)$.
+For a given traveler in copy $(X,\ell,u)$ let $f_i$ be the last record time of its $i$th letter.
+Choose the first $i$ with $f_i<t_i$, which exists since $f_d<T$.
+If $i>1$, then $f_{i-1}\ge t_{i-1}$.
+Every record of position $i$ then has time at least $f_{i-1}$ by monotonicity. For $i=1$ the lower bound is zero. All records of $x_i$ therefore lie in $D_i$, even if consecutive positions share a record time. In particular, this chosen interval cannot be empty.
+Lemma~\ref{lem:order} forces more than $R/4$ missed segments of this letter.
+Select all their records. The selected slot may depend on the traveler.
+
+The $m$ travelers select more than $Rm^2/4$ records in total.
+At a given $t$ in this copy, all missed records, if any, must use one center value by the separation just proved.
+There is at most one bank for that value because letters in $X$ are distinct.
+It contains at most $14m/g+1\le15m/g$ chords.
+A chord offers three edge indices, each with forward capacity one.
+Hence at most $45m/g$ missed records can occur in a round, and this copy requires more than
+\begin{equation}\label{eq:count}
+ \frac{Rm^2/4}{45m/g}=\frac{K}{180}
+\end{equation}
+distinct rounds.
+Charge each such round once in this copy, retaining any one selected record in it.
+We next bound the number of copies of the \emph{same} word charging a given round.
+
+\begin{lemma}[Multiplicity across variants]\label{lem:mult}
+Fix one active word $X$, one avoiding partition of its rounds, and a choice of records as above. At a charged time $t\in D_i$, the scale $\ell$, the position $h$ of the witness letter in $X$ and the index $v$ of the individual offset within that letter are unique across the charging variants of $X$.
+Define
+\begin{equation}\label{eq:radius}
+ \delta_t=1+\left\lfloor\frac{|p_t-b_{x_h,v}|}{15R m_\ell}\right\rfloor .
+\end{equation}
+Then $|h-i|\le\delta_t$ and at most $12s_0/\delta_t+1$ variants charge $t$.
+\end{lemma}
+\begin{proof}
+Localization and disjointness determine the one scale and center value $b_{x_h,v}$.
+The letter occurs at just one position $h$. The selected slot is uniquely $i$ since the intervals form a partition.
+For each charging variant, the target segment $s$ and witness bank $a$ have the form
+\[
+ s=2u(i-1)+z,\qquad a=2u(h-1)+v,\qquad 0\le z,v<2u .
+\]
+Using the core range for the edge index $x$, \eqref{eq:chords} and \eqref{eq:witness}, we get
+\begin{equation}\label{eq:drift}
+ \frac{p_t-b_{x_h,v}}{m}=20u(h-i)+10(v-z)+\xi,\qquad -7\le\xi\le9 .
+\end{equation}
+Indeed $x/m-10s\in[4,5)$, $y/m-10a\in[-2,12]$ and $0\le e/m\le1$.
+The left side and $v$ are fixed.
+For $D=|h-i|>0$, subtract \eqref{eq:drift} for two eligible variants $u,u'$. Their target indices $z,z'$ may differ, but
+\[
+ 20D|u-u'|\le 10|z-z'|+|\xi-\xi'|\le20R+16.
+\]
+The eligible $u$ thus lie in an interval of length at most $(20R+16)/(20D)$.
+By definition $R-u\le \nu k/s_0<R-u+1$. Taking the union over the eligible $u$ enlarges the enclosing interval by at most one before rescaling. We then allow one more integer for the endpoints.
+Hence the number of eligible $\nu$ is at most
+\[
+ 1+\frac{s_0}{k}\left(\frac{20R+16}{20D}+1\right)
+ \le 1+\frac{6s_0}{D},
+\]
+since $R=4k$, $k\ge2$ and $D\le L\le k$.
+
+The error in \eqref{eq:drift} relative to $20u(h-i)$ has absolute value at most $10(2u-1)+9<20u$.
+Hence for $D\ge1$ the absolute left side exceeds $20u(D-1)\ge15R(D-1)$, giving $D\le\delta_t$. This also holds for $D=0$.
+For all $D$ the same absolute value is less than $20R(D+1)$, so $\delta_t<1+4(D+1)/3$.
+For $D\ge4$ this gives $\delta_t\le 2D$ and the multiplicity bound follows from $1+6s_0/D$.
+For $0\le D\le3$ we have $\delta_t\le6$, and even all $s_0$ variants satisfy the bound.
+\end{proof}
+
+\subsection{The common time budget}
+For every letter $j$ and scale $\ell$ set
+\[
+ A_{j,\ell}=\bigcup_{v=0}^{2R-1}
+ \{p:m_\ell\le |p-b_{j,v}|\le32RLm_\ell\},\qquad
+ \mu_j(t)=\frac{2160}{JK}\,\mathbf1_{\{p_t\in\bigcup_\ell A_{j,\ell}\}} .
+\]
+We include unused centers as well. The same separation proof shows disjointness over all $(j,\ell)$.
+Whenever $\mu_j(t)>0$, use \eqref{eq:radius} at the unique center and scale determined by $p_t$, whether or not a charge was selected.
+This defines $\delta_t$ from the walk alone, independently of the word and partition. Consequently one can fix the complete timed input $(U,\mu,\delta)$ before testing any word or partition. Only the proof witnesses may vary with that choice.
+Put $N_{ih}=\sum_{t\in D_i:\,\mu_{x_h}(t)>0}\psi_t(|h-i|)$.
+Counting charged triples $(t,\ell,u)$ for the fixed word by \eqref{eq:count} and Lemma~\ref{lem:mult} gives
+\[
+ \frac{Js_0 K}{180}<\#\{(t,\ell,u)\text{ charged}\}
+ \le 12s_0\sum_{i,h} N_{ih}.
+\]
+Indeed, each charged round contributes at most $12s_0\psi_t(|h-i|)$ triples, including the additive one in the multiplicity bound. Dividing by $12s_0$ gives $\sum_{i,h}N_{ih}>JK/2160$. Multiplying by $2160/(JK)$ proves \eqref{eq:timed} for the fixed partition, hence for every such partition with the same timed input. No disjointness across different words was used.
+
+For each integer edge traversed positively from $C_j$, the closed walk has equally many reverse traversals.
+These forward and reverse rounds pay at least $K$ rounds per emission, including the returns.
+Their departure offsets lie in $C_j$ or $C_j+1$, separated from every $A_{j',\ell}$ by \eqref{eq:offset} and \eqref{eq:separation}.
+Thus $K|U|+|\{t:\sum_j\mu_j(t)>0\}|\le T$. A round with positive mass contributes exactly $1/K$ to the mass term in \eqref{eq:budget}.
+This proves the budget and the single-letter support property.
+Taking $F=0$ in the first region of Lemma~\ref{lem:anchor}, the label starting at $(0,2)$ reveals $p_t$ modulo $n$.
+Its unique lift from zero with steps of magnitude at most one recovers the entire walk.
+The stated algorithms are polynomial, completing the proof of Theorem~\ref{thm:transfer}.

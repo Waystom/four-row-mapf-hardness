@@ -1,0 +1,172 @@
+\section{Hardness on a map determined by two integers}\label{sec:hard}
+We first fix the map for all source digraphs of a given order and depth. We then supply the cycle cover needed for rounding and quantify the resulting loss.
+\subsection{A uniform construction}\label{sec:uniform}
+Write $K_b$ for the complete loopless digraph with all opposite arcs. For $b\ge2$ and $r\ge1$ put $L=2^r$ and choose $s_0=\lceil L/r\rceil$. Set
+\begin{equation}\label{eq:catalog}
+ \mathcal U=\mathcal Y_r(K_b),\quad
+ k=b^r,\quad J=1080L(6+13r),\quad
+ \mathcal X=\mathcal Y_r(G).
+\end{equation}
+Identify the tuples in lexicographic order with the letters $0,\ldots,k-1$. Since $b\ge2$, we have $1\le s_0\le L\le k$. Order words lexicographically, then scales increasingly and variants increasingly within a scale, with the orientation of Figure~\ref{fig:grid}.
+By induction on \eqref{eq:product}, $\mathcal X\subseteq\mathcal U$ for every labeled $b$-vertex digraph.
+The construction of Section~\ref{sec:map} now depends only on $(b,r)$, including its starts, vertex order, size and scale factor $K$.
+We can enumerate both families explicitly and test activity by sorted comparison.
+Only the goal permutation depends on $E(G)$.
+
+Conversely, given $(b,r)$ the goal list identifies $G$.
+For distinct $u,v$ inspect the catalogue word of two tuples
+$(u,1,\ldots,1)(v,1,\ldots,1)$.
+At each level above one its identical last coordinates force the one-part case of \eqref{eq:product}.
+Thus it is active exactly when $(u,v)\in E(G)$.
+Activity is visible, for example, from the goal of the label at its first region center, whose displacement is either zero or $\Delta>0$.
+Consequently distinct labeled source digraphs give distinct goal permutations.
+
+\begin{corollary}[Full decoding]\label{cor:full}
+For $G$ with a cycle cover, every successful plan of length $T$ yields a cover of $\mathcal Y_r(G)$ of length at most $\lfloor T/K\rfloor$.
+Given $(b,r)$ and the goals, only the trajectory of the label starting at $(0,2)$ is needed from the plan.
+In particular,
+\begin{equation}\label{eq:sandwich}
+ K(b+\tau(G))^r\ \le\ \OPT(Q,\mathcal X)\
+ \le\ 118K(b+\tau(G))^r .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Find a cycle cover by perfect matching between a tail copy and a head copy of the vertices, with one edge for each arc.
+Apply Theorem~\ref{thm:transfer}(ii).
+In the timed case \eqref{eq:timed} gives $\mathsf P_r([0,T),0,1)$.
+Theorem~\ref{thm:round} applies to the same $(U,\mu,\delta)$ for all full words. Since $(2^r-1)/s_0\le r$,
+\[
+ 3Lc_r\le 3L(1+2r+r/6)=L(6+13r)/2=J/2160 .
+\]
+Thus \eqref{eq:budget} pays for the entire cover. In the direct case Theorem~\ref{thm:transfer}(ii) already returns a cover.
+The output length is integral.
+Lemma~\ref{thm:repair} and the forward transfer finish the proof.
+\end{proof}
+
+By \eqref{eq:q}, $\log q=O(2^r\log b)$ even for the complete catalogue.
+The same proof works for any $1\le s_0\le L$ and $J\ge 6480 L(1+2r+(L-1)/(6s_0))$.
+With one variant this sufficient bound is quadratic. Our choice uses $s_0J=\Theta(L^2)$ regions per word in total, of which only $J=\Theta(Lr)$ different scales enter the exponent of $W$.
+Theorem~\ref{thm:transfer} gives
+\begin{equation}\label{eq:blow}
+ \log n=\Theta\bigl(r^2 2^r\log b\bigr).
+\end{equation}
+Indeed $\log(kL)=\Theta(r\log b)$ and $J=\Theta(r 2^r)$.
+For fixed $r$ this is a polynomial-size reduction in $b$ with a very large constant exponent.
+For unbounded $r$ the construction is superpolynomial in $b$.
+Even just the $b^r$ singleton tuples preclude a uniform polynomial bound in $b$.
+
+\subsection{Allowing every source digraph}
+\begin{lemma}[Layer construction]\label{lem:lift}
+For an arbitrary loopless $b$-vertex source $G$ set $p=\max\{2,r\}$.
+Use the grid for $(pb,r)$, with scale factor $K$ from that grid, and put $\kappa=Kp^r$.
+One can specify goals satisfying
+\begin{equation}\label{eq:lift}
+ \kappa(b+\tau(G))^r\ \le\ \OPT\
+ \le\ 118\,\mathrm e\,\kappa(b+\tau(G))^r .
+\end{equation}
+From a plan of length $T$ one can recover a cover of the original product of length at most $T/\kappa$.
+All operations are polynomial in the explicit sizes.
+\end{lemma}
+\begin{proof}
+Let $G'$ have $p$ copies of $G$, with extra arcs $(x,j)\to(x,j+1\bmod p)$ for each vertex and layer.
+These extra arcs form a cycle cover.
+Each layer requires a feedback vertex set in its own right.
+Conversely, deleting one whole layer and a minimum feedback vertex set in each remaining layer leaves an acyclic graph since all surviving changes of layer increase in a linear order.
+Thus
+\[
+ p\tau(G)\le\tau(G')\le p\tau(G)+b.
+\]
+Use $G'$ for the goals in \eqref{eq:catalog} and apply \eqref{eq:sandwich}.
+In particular,
+\[
+ 1\le \frac{pb+\tau(G')}{p(b+\tau(G))}
+ \le 1+\frac{b}{p(b+\tau(G))}\le1+\frac1p.
+\]
+Raising this bound to the power $r$ costs at most $\mathrm e^{r/p}\le\mathrm e$. This explains the choice $p\ge r$.
+Neither the construction nor the scale factor requires computing $\tau$.
+
+Decode a cover for $G'$ and project separately onto each of the $p^r$ possible vectors of layer indices of a tuple.
+For every layer vector $\lambda\in\{0,\ldots,p-1\}^r$ and every original word, lift coordinate $j$ of every tuple to layer $\lambda_j$ in that coordinate.
+Induct on the product level. A one-part word appends its prescribed lifted tag. In a two-part word the children lift independently, and the final arc is present inside the prescribed common layer.
+Every letter of this lifted word has the very same layer vector $\lambda$, so an embedding survives intact in that projection. The assertion holds for every original word and every fixed vector. Each projection therefore covers the original product after stripping layer indices.
+Return a shortest projection. The projections partition the positions, so the length is at most $T/(Kp^r)$. There are $p^r\le(pb)^r$ of them.
+\end{proof}
+The grid and start are still determined by $(b,r)$ alone, since $p$ depends only on $r$.
+For the lifted grid replace $\log b$ in \eqref{eq:blow} by $\log(pb)$.
+
+\subsection{Gap calculation and running time}\label{sec:runtime}
+Assume it is NP-hard to distinguish, for fixed rational $1<a<c\le2$,
+\begin{equation}\label{eq:gap}
+ b+\tau(G)\le ab
+ \qquad\text{from}\qquad
+ b+\tau(G)\ge cb.
+\end{equation}
+Write $\rho=c/a$.
+The two cases use the same $n$ and $\kappa$ at any fixed $(b,r)$. An algorithm returning a feasible plan within a factor $f(n)$ decides the promise whenever
+\begin{equation}\label{eq:margin}
+ 118\,\mathrm e\, f(n)<\rho^r .
+\end{equation}
+Indeed compare the returned length to $\kappa(cb)^r$ using Lemma~\ref{lem:lift}.
+In the first case it is strictly below this threshold and in the second it is at least the threshold.
+The comparison uses polynomially many bits in the output size.
+
+For any fixed factor choose a single fixed $r$ satisfying \eqref{eq:margin}.
+This gives the constant-factor conclusion under $\Pclass\ne\NP$.
+For the growing bound let $\gamma=\log_2\rho$, fix $0<\alpha<\gamma$ and choose an integer $d\ge1$ with
+$d\gamma>(d+1)\alpha$.
+Put $h=\lceil\log_2 b\rceil$ and take the least positive $r$ with $2^r\ge h^d$.
+For $h>1$ we have $h^d\le2^r<2h^d$. We compute $r$ by integer comparisons.
+Since $p=O_d(\log\log b)$ for large $b$, \eqref{eq:blow} implies
+\[
+ \log n=\Theta_d\bigl((\log b)^{d+1}(\log\log b)^2\bigr),
+ \qquad
+ \rho^r=(2^r)^\gamma \ge h^{d\gamma}.
+\]
+Thus for $f(n)=O((\log n)^\alpha)$,
+\[
+ \frac{118\,\mathrm e\, f(n)}{\rho^r}
+ =O_d\left(\frac{(\log\log b)^{2\alpha}}
+                   {(\log b)^{d\gamma-(d+1)\alpha}}\right)=o(1).
+\]
+The implicit constant may also depend on the fixed approximation algorithm and gap.
+The finitely many smaller source sizes can be handled by exhaustive search.
+Generating the instance and running a polynomial-time planner would decide the NP-hard promise in deterministic quasipolynomial time in $b$.
+For a source NP input of bit length $N$ the fixed source reduction gives $b\le N^{O(1)}$. The explicit grid, labels, goals and order require $O(n\log n)$ bits. The composition thus gives $\NP\subseteq\QP$.
+
+\subsection{What bidirected sources give}\label{sec:undirected}
+Replacing each undirected edge by both arcs makes feedback vertex sets exactly the vertex covers. Khot, Minzer, and Safra \cite[p.~595]{kms18} report the NP-hard independent-set density gap $1-1/\sqrt{2}-\varepsilon$ versus $\varepsilon$ for arbitrarily small fixed positive $\varepsilon$. See also \cite{kms23}. Taking complements gives \eqref{eq:gap} with rational $a$ arbitrarily close to $1+1/\sqrt{2}$ from above and $c$ arbitrarily close to $2$ from below. Thus section~\ref{sec:runtime} proves Theorem~\ref{thm:main}(i) and, independently of the Unique Games theorem, part~(ii) in the range
+\[
+ 0<\alpha<\log_2\!\left(\frac{2}{1+1/\sqrt{2}}\right)\approx 0.22845 .
+\]
+A separate route uses the explicit vertex-cover gap in \cite[Theorem~1.1]{vc26}. For each fixed integer $m\ge5$, this gives $a=3/2+1/m$ and $c=2-1/m$, hence every fixed exponent below $\log_2(4/3)$ in part~(ii). Neither part of Theorem~\ref{thm:main} requires this intermediate result.
+
+\subsection{Directed sources}\label{sec:directed-gap}
+To approach exponent one, we need the gap ratio for $b+\tau(G)$ to approach two. Hardness of approximating $\tau(G)$ within every constant factor would not by itself imply this. For example, thresholds $1$ and $\lfloor\sqrt b\rfloor$ give a ratio tending to one after adding $b$.
+
+We use the density promises of Guruswami and Lee \cite[Theorem~1.1]{gl}. Their formulation uses a biregular game with strong satisfaction on one side. The Unique Games theorem \cite[Theorem~1.1]{ugt} gives a gap in the fraction of satisfied edges on a simple bipartite graph. Appendix~\ref{app:density} derives the precise version below from that edge gap. In particular, the proof allows unequal degrees on the side from which the test selects a center.
+
+\begin{lemma}[Directed density gap]\label{lem:density}
+For each fixed integer $s\ge3$ and rational $0<\varepsilon<1/(s+1)$, it is NP-hard to distinguish the following two cases on an explicit unweighted loopless digraph on $b$ vertices.
+\begin{enumerate}[leftmargin=2em,label=\textup{(\alph*)},itemsep=2pt]
+\item There is a partition $V_0,\ldots,V_s$ with $|V_i|\ge (1-\varepsilon)b/s$ for $1\le i\le s$. Each arc with both endpoints outside $V_0$ goes from a class to the next in the cyclic order $V_1,\ldots,V_s$.
+\item Every subset of at least $\varepsilon b$ vertices contains a directed cycle on $s$ distinct vertices.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[Directed amplification]\label{thm:half}
+Assume $\NP\not\subseteq\QP$ and fix $0<\alpha<1$. No deterministic polynomial-time planner achieves ratio $O((\log n)^\alpha)$ on the instances of \eqref{eq:catalog} with a cycle cover in the source digraph.
+\end{theorem}
+\begin{proof}
+In case (a) of Lemma~\ref{lem:density}, remove $V_0$ and a smallest class among $V_1,\ldots,V_s$. The remaining arcs follow a linear order, and the removed fraction is at most $\varepsilon+1/s$. In case (b) every acyclic vertex set has size less than $\varepsilon b$. Thus \eqref{eq:gap} holds with
+\[
+ a=1+\varepsilon+1/s,\qquad c=2-\varepsilon.
+\]
+Put $\eta=2^\alpha<2$. First fix an integer $s>\max\{2,\eta/(2-\eta)\}$. With this cycle length fixed, choose any rational $\varepsilon$ in the range
+\[
+ 0<\varepsilon<\min\left\{\frac1{s+1},
+                 \frac{2-\eta-\eta/s}{1+\eta}\right\}.
+\]
+The second upper bound is positive and ensures $c/a>\eta$. With $\gamma=\log_2(c/a)>\alpha$, fix an integer $d>\alpha/(\gamma-\alpha)$. All these choices precede the input. The layer construction in Lemma~\ref{lem:lift} supplies a cycle cover, and section~\ref{sec:runtime} gives a deterministic quasipolynomial-time decision algorithm for the NP-hard gap if the stated planner exists. The source reduction in Appendix~\ref{app:density} is polynomial for these fixed parameters. Only the subsequent amplification requires quasipolynomial size.
+\end{proof}
+
+This proves Theorem~\ref{thm:main}(ii). The strict inequality $c/a>2^\alpha$ cannot hold at $\alpha=1$. To see the effect of direction alone, take even $s$ in Lemma~\ref{lem:density} and replace each arc by both orientations. In case (a) the even-indexed classes among $V_1,\ldots,V_s$ give an independent set of size at least $(1-\varepsilon)b/2$. In case (b) every independent set has size less than $\varepsilon b$. This recovers the limiting ratio $4/3$ for the augmented cost on bidirected inputs.

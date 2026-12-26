@@ -1,0 +1,139 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,top=1.07in,bottom=1.04in,left=1.14in,right=1.14in,
+            headheight=14pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs,enumitem,microtype,fancyhdr,xcolor}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[unicode,bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\definecolor{inklink}{HTML}{174A67}
+\definecolor{inkcite}{HTML}{12615C}
+\newcommand{\papertitle}{Hardness of Approximating Makespan on Fully Occupied Four-Row Grids}
+\newcommand{\paperauthor}{Wenhao Wei}
+\hypersetup{pdftitle={\papertitle},pdfauthor={\paperauthor},
+  pdfsubject={Approximation algorithms and computational complexity},
+  pdfkeywords={multi-agent path finding, makespan, inapproximability,
+    shortest common supersequence, graph bandwidth},
+  colorlinks=true,linkcolor=inklink,citecolor=inkcite,urlcolor=inklink}
+\title{Hardness of Approximating Makespan\\[3pt]on Fully Occupied Four-Row Grids}
+\author{Wenhao Wei\\[4pt]\small Faculty of Robot Science and Engineering\\
+Northeastern University, Shenyang, China}
+\date{}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \vspace{12pt}
+    {\large\@author\par}
+  \end{center}}
+\makeatother
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Makespan on fully occupied four-row grids}
+\fancyhead[R]{\small \paperauthor}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\let\runinheading\paragraph
+\renewcommand{\paragraph}[1]{\runinheading{#1.}}
+\setcounter{tocdepth}{2}
+\clubpenalty=6500
+\widowpenalty=6500
+\displaywidowpenalty=5500
+\raggedbottom
+\DeclareMathOperator{\scs}{scs}
+\DeclareMathOperator{\OPT}{OPT}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\Pclass}{\mathsf{P}}
+\newcommand{\QP}{\mathsf{QP}}
+\emergencystretch=1em
+\begin{document}
+\maketitle
+\begin{abstract}
+We study multi-agent path finding on grids with one labeled robot per open cell. Robots move synchronously and may follow a departing robot but cannot swap across an edge. Obstacle-free rectangles admit a constant-factor approximation for makespan. On four-row induced grids with one bounded hole and an irregular outer boundary, we rule out every constant-factor approximation in deterministic polynomial time unless P equals NP. The instances are feasible and the graphs have bandwidth three. Using the preprint \emph{The Unique Games Theorem}, we also rule out an $O((\log n)^\alpha)$ approximation for any fixed $0<\alpha<1$ unless NP is contained in deterministic quasipolynomial time, where $n$ counts open cells. The reduction encodes a family of words in the goals while fixing the map and start for each source size and amplification depth. Given the instance and construction parameters, we recover a common supersequence from the trajectory of one designated robot in any successful plan. For the encoded family we give a polynomial-time approximation with ratio $O(\log n/(\log\log n)^3)$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+A single rotation on an occupied cycle moves every robot but preserves their cyclic order. Adding a few shortcuts changes the problem. Each shortcut allows a local exchange, and one rotation can serve many exchanges at once. The planner must decide which exchanges to synchronize. We ask how closely a polynomial-time algorithm can approximate the minimum number of rounds, even when only the goals vary on a common map.
+
+We study a finite induced subgraph of the square lattice, using the four cardinal directions.
+An open cell is a vertex, and every vertex initially holds one distinct labeled robot.
+A goal is a bijection from labels to vertices.
+In each round every robot waits or moves to a neighbor, destinations are distinct, and no two robots traverse an edge in opposite directions.
+Following a departing robot is allowed.
+A robot may leave its goal, and success is checked only at the common final time.
+The objective is the minimum number of rounds, called the \emph{makespan}.
+A hole is a bounded four-connected component of missing cells in the entire lattice.
+
+\begin{theorem}\label{thm:main}
+Consider feasible instances on fully occupied induced grids of height four with one hole, maximum degree three and bandwidth exactly three. The graphs may further be required to be biconnected and outerplanar, and a bandwidth-three order may be supplied. Write $n$ for the number of open cells. For deterministic polynomial-time algorithms returning feasible plans, the following bounds hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+\item If $\Pclass\ne\NP$, no such algorithm approximates makespan within any fixed constant factor.
+\item If $\NP\not\subseteq\QP$, then for each fixed $0<\alpha<1$ no such algorithm achieves approximation factor $O((\log n)^\alpha)$.
+\end{enumerate}
+Here $\QP$ denotes deterministic quasipolynomial time, $\exp((\log N)^{O(1)})$ on inputs of length $N$.
+\end{theorem}
+
+The full range in part~(ii) uses the edge-value theorem in the preprint \emph{The Unique Games Theorem} \cite[Theorem~1.1]{ugt}. Section~\ref{sec:undirected} proves part~(i) and a smaller range of exponents in part~(ii) from the published independent-set gap alone. All hard instances have polynomial-length plans in the explicit map size. The construction fixes the graph and start for each pair of source size and amplification depth. We make no claim about arbitrary nonuniform preprocessing or bandwidth two.
+
+\paragraph{Main ideas}
+We reduce from the minimum feedback vertex set problem on directed graphs. For a source graph $G$ on $b$ vertices, let $\tau(G)$ denote its minimum feedback vertex set size. A product of word families has shortest common supersequence length exactly $(b+\tau(G))^r$ at depth~$r$. We realize this quantity, up to a known scale and a constant factor, as the makespan of a labeled goal permutation.
+A covering word gives a schedule by visiting offsets in the order specified by the word. The difficulty is the converse. A planner can use any shortcut at any time, including shortcuts in regions with identity goals.
+
+Our decoder observes a single label whose displacement tracks the common rotation of the grid. We analyze first crossings by other labels to certify a collection of inequalities for this observed walk. Each inequality tests one possible division of time that would prevent a required word from appearing. We vary the number of shortcut pairs assigned to each letter. Lemma~\ref{lem:mult} bounds the number of variants that can share a round as a function of the distance between two letter positions. Theorem~\ref{thm:round} turns these bounds into a full cover. The proof fixes the cost of crossing a time cut before choosing the cut and uses a cycle cover of the source to pay for empty intervals. Lemma~\ref{lem:lift} removes the cycle cover restriction at constant loss.
+
+\paragraph{Quantitative results}
+For depth $r$ and $b$ source vertices the lifted construction has
+$\log n=\Theta(r^2 2^r\log(b\max\{2,r\}))$.
+A gap $\rho$ for the augmented cost of a directed feedback vertex set gives a limiting exponent $\log_2\rho$.
+The cycle test of Guruswami and Lee \cite{gl} gives ratios arbitrarily close to two for this augmented cost. Theorem~\ref{thm:half} converts them into every fixed exponent below one.
+For the encoded family, section~\ref{sec:profile} gives an approximation ratio of $O(\log n/(\log\log n)^3)$ and an identity for the optimal exponent.
+Section~\ref{sec:defect} shows the loss in a scalar deficit test and gives lower bounds on both the geometric scale count and the total number of regions needed by the timed test.
+
+\paragraph{Relation to motion planning}
+Ma et al.~\cite[Corollary~8]{ma} exclude factors below $4/3$ for makespan. Tan and Grastien~\cite[Corollary~7]{tan} discuss this bound for undirected graphs. Other work establishes exact hardness on grid graphs with holes \cite{banfi} and hardness at short horizons on restricted graphs \cite{fior}.
+Positive stretch bounds on obstacle-free grids \cite{demaine} and results for densely packed domains \cite{fekete} depend on geometric structure.
+In our construction the long return corridor has interior cells in no open $2\times2$ square, and the enclosed obstacle grows with the instance.
+
+Foerster et al.~\cite{foerster} analyze fully occupied rotations and worst-case routing times.
+McManamon and Yu \cite{mcmanamon} give makespan bounds including lower bounds for a cycle with one chord.
+A worst-case permutation bound alone does not distinguish the optima of two classes of labeled goals.
+The single-exchange mechanism in Lemma~\ref{lem:swap} builds on known rotations \cite{yurus,mcmanamon}.
+We use simultaneous exchanges with a shared winding round and give a converse for arbitrary schedules.
+
+\paragraph{Relation to string and scheduling reductions}
+The edge-word construction, including the directed feedback vertex set connection, is classical \cite{brauner,jiang}.
+Jiang and Li \cite{jiang} use concatenation and amplification for shortest common supersequence.
+The power construction and root extraction of Bhatia, Khuller and Naor \cite[technical report, Section~4]{bhatia} imply the exact product value used here. We give a direct proof that also recovers a feedback vertex set.
+Alternating visits on a line appear in constrained travel \cite{charikar}, and multiscale scheduling hardness appears in work of Das and Sun \cite{das}.
+Here the planning input specifies only a graph and a permutation.
+The proof must derive order from unrestricted motion, including moves in regions where every label has its initial vertex as goal.
+
+\input{transfer}
+\input{rounding}
+\input{hardness}
+\input{profile}
+\input{deficit}
+
+\section{Scope of the bounds}\label{sec:scope}
+Our fully occupied grids have an irregular outer boundary and one growing hole. The results concern labeled goals at a common terminal time. They give no threshold for a single fixed map, simply connected domains, bandwidth two or total arrival time. The walks in section~\ref{sec:defect} need not arise from legal plans.
+
+Theorem~\ref{thm:half} leaves open a ratio of order $\log n$ and gives no uniform exclusion for exponents tending to one with $n$. Theorem~\ref{thm:upper} applies only to the encoded family.
+
+\input{density}
+
+\pdfbookmark[1]{Disclosure of AI use}{aidisclosure}
+\section*{Disclosure of AI use}
+OpenAI's ChatGPT and Codex were used extensively in developing the reduction, formulating and checking mathematical arguments, searching the literature, preparing references and figures, and drafting and revising this paper.
+
+\pdfbookmark[1]{References}{bibliography}
+\begingroup
+\small
+\input{references}
+\endgroup
+\end{document}

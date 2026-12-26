@@ -1,0 +1,30 @@
+% Schematic in grid coordinates scaled by 16 pt. The centerline of each
+% edge is drawn only once. The three short horizontal chords are dashed.
+\begingroup
+\setlength{\unitlength}{1pt}\footnotesize
+\begin{picture}(348,80)
+\linethickness{1.15pt}
+\put(23,12){\color{black!9}\rule{304pt}{14pt}}
+\put(175,19){\makebox(0,0){one bounded component of missing cells}}
+\put(15,3){\line(1,0){320}}
+\put(15,3){\line(0,1){32}}
+\put(335,3){\line(0,1){32}}
+\put(15,35){\line(1,0){48}}
+\put(79,35){\line(1,0){80}}
+\put(175,35){\line(1,0){80}}
+\put(271,35){\line(1,0){64}}
+\multiput(63,35)(96,0){3}{%
+ \put(0,0){\line(0,1){16}}\put(0,16){\line(1,0){16}}\put(16,0){\line(0,1){16}}%
+ \multiput(0,0)(6.5,0){3}{\line(1,0){3}}%
+ \put(0,16){\circle*{3.3}}\put(16,16){\circle*{3.3}}}
+\multiput(15,3)(16,0){21}{\circle*{3.3}}
+\multiput(15,35)(16,0){21}{\circle*{3.3}}
+\multiput(15,19)(320,0){2}{\circle*{3.3}}
+\put(97,35){\vector(1,0){10}}\put(237,3){\vector(-1,0){10}}
+\put(2,3){\makebox(0,0){0}}\put(2,19){\makebox(0,0){1}}
+\put(2,35){\makebox(0,0){2}}\put(2,51){\makebox(0,0){3}}
+\put(75,69){\line(1,0){20}}\put(101,69){\makebox(0,0)[l]{reference cycle $C$}}
+\multiput(213,69)(6,0){4}{\line(1,0){3.5}}
+\put(241,69){\makebox(0,0)[l]{chord}}
+\end{picture}
+\endgroup

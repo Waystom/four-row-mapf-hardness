@@ -1,0 +1,83 @@
+\appendix
+\section{Deriving the directed density gap}\label{app:density}
+We prove Lemma~\ref{lem:density} from \cite[Theorem~1.1]{ugt}. Guruswami and Lee \cite[section~3]{gl} use a biregular game with all edges satisfied at nearly every vertex on one side. We derive this local guarantee on a regular left side and sample right vertices in proportion to degree.
+
+\subsection{A game with one regular side}\label{sec:strong}
+Write $[q]=\{1,\ldots,q\}$. A bipartite Unique Games instance assigns a permutation of $[q]$ to each edge. A labeling satisfies the edge if the permutation sends its left label to its right label. The value is the largest fraction of edges satisfied by one labeling.
+
+\begin{lemma}\label{lem:strong}
+For fixed rational $0<\zeta,\nu<1$, there is a deterministic polynomial-time reduction from 3SAT to nonempty simple unweighted games $(W,V,E)$ over a fixed alphabet $[q]$. Every vertex of $W$ has the same positive degree $h$. For a satisfiable formula, some labeling satisfies every edge incident to a set of at least $(1-\zeta)|W|$ left vertices. For an unsatisfiable formula the value is less than $\nu$.
+\end{lemma}
+\begin{proof}
+This is the case $d=H=1$ of \cite[Lemma~A.1]{ugt}. We give a direct derivation from the edge-value theorem using the sequence construction of Khot and Regev \cite{kr}. We distinguish right vertices by their positions in a sequence.
+
+Fix an integer $h\ge2$ and rationals $\eta,\delta\in(0,1/2)$ so that $1/h+h(h-1)\delta<\nu$ and $2h\eta<\zeta$.
+By \cite[Theorem~1.1]{ugt}, obtain a simple unweighted bipartite game $(X,Y,F)$ with $m=|F|>0$ and value at least $1-\eta$ in the satisfiable case and at most $\delta$ otherwise. Its alphabet $[q]$ depends only on the two errors. Delete isolated vertices. For each $x\in X$ make a list $a_x$ of length $m$ by cycling through its neighbors. Each neighbor occupies a fraction at most
+$\lceil m/\deg(x)\rceil/m\le 2/\deg(x)$ of this list.
+
+Let $W=F\times[m]^h$ and $V=[h]\times Y$. For $w=(e,t_1,\ldots,t_h)$ let $x$ be the left endpoint of $e$. Join $w$ to $(i,a_x(t_i))$ for each $i\in[h]$, using the permutation on $(x,a_x(t_i))$. The $h$ neighbors are distinct even if list entries repeat. Keep all tuple indices as distinct vertices. The construction has $m^{h+1}$ left vertices and is polynomial for fixed $h$.
+
+For uniform $w$, the probability of $x$ is $\deg(x)/m$. Given $x$, the $t_i$ are independent and uniform. Each position thus samples each old edge with probability at most $2/m$. In the satisfiable case give $w$ the old label of $x$ and give $(i,y)$ the old label of $y$. For each $i$ the probability of failure is at most $(2/m)\eta m$. Thus at least a $1-2h\eta$ fraction of $W$ has all $h$ edges satisfied.
+
+In the unsatisfiable case fix \emph{arbitrary} labels on $V$. Let $Z_i$ be the unique label at $w$ that would satisfy its $i$th edge. For each $i$ the labels on $\{i\}\times Y$ give one labeling of $Y$. Choosing the most likely response separately at each $x$ gives a labeling of $X$. At most $\delta m$ old edges are satisfied by this labeling. Each is sampled with probability at most $2/m$, so $\mathbb E_x\max_{a\in[q]}\Pr[Z_i=a\mid x]\le2\delta$. Given $x$, requests in distinct positions are independent. Thus for $i\ne j$,
+\[
+ \Pr[Z_i=Z_j]=\mathbb E_x\sum_{a\in[q]}
+  \Pr[Z_i=a\mid x]\Pr[Z_j=a\mid x]\le2\delta .
+\]
+A union bound gives collision probability at most $h(h-1)\delta$. If all requests differ, even a label chosen after seeing the whole tuple satisfies at most one edge. Averaging over the equal left degrees gives a satisfied fraction of at most $1/h+h(h-1)\delta<\nu$.
+\end{proof}
+
+\subsection{The cyclic test}\label{sec:test}
+Fix $s$ and $\varepsilon$ from Lemma~\ref{lem:density}. Put $\beta=\varepsilon/4$. Use the distribution $P$ of Guruswami and Lee \cite[section~2]{gl} on $\Omega^s$ for $\Omega=\{0,1,\ldots,s\}$. Choose a uniform cyclic shift of $(1,\ldots,s)$, then independently replace each entry by $0$ with probability $\beta$. Its common marginal is $\mu(0)=\beta$ and $\mu(i)=(1-\beta)/s$ for $i\in[s]$. For each nontrivial split of the $s$ positions, the support graph on the two marginal supports is connected. Indeed, either group can be erased while leaving the other unchanged. Every support edge thus connects to the all-zero edge. The minimum positive atom mass is $\beta^s$, so the maximal correlation across each split is strictly below one by \cite[Lemma~2.1]{gl}.
+
+Use an orthonormal basis of $L^2(\mu)$ starting with the constant $1$, and the corresponding product basis on $\Omega^q$. For an integer $D\ge1$ and $f\colon\Omega^q\to[0,1]$ write
+\[
+ I_j(f)=\sum_{\substack{\sigma_j\ne 0\\|\operatorname{supp}\sigma|\le D}}
+             \widehat f(\sigma)^2,\qquad
+ \sum_{j=1}^q I_j(f)\le D\,\mathbb E_{\mu^q} f^2\le D .
+\]
+Here index zero denotes the constant basis function. The bound follows by counting each coefficient at most $D$ times.
+
+We use the following consequence of \cite[Theorem~2.2]{gl}. There are $D\ge1$ and $\lambda>0$, depending only on $s,\beta$, such that for every $q$,
+\begin{equation}\label{eq:influence}
+ \mathbb E_{\mu^q}f\ge\beta,\qquad
+ \mathbb E_{P^{\otimes q}}\prod_{i=1}^{s} f(X^i)=0
+ \quad\Longrightarrow\quad
+ \max_j I_j(f)>\lambda .
+\end{equation}
+Here $(X^1,\ldots,X^s)$ has $q$ independent columns of law $P$. To see the implication also from the Fourier criterion of H\k{a}z\l{}a, Holenstein, and Mossel \cite[Theorem~3.3]{hhm}, scale $f$ down to mean exactly $\beta$. The product expectation remains zero. The correlation bound permits that theorem with all $s$ means fixed at $\beta$. Some nonconstant coefficient of degree at most a fixed $D$ must exceed a fixed positive threshold in absolute value. Its square contributes to $I_j$ for each coordinate in its support, and scaling back can only increase it. This gives \eqref{eq:influence} with $\lambda$ equal to the squared threshold.
+
+\subsection{Proof of the density gap}\label{sec:density-proof}
+Choose rational $0<\nu<\min\{1,\beta\lambda/D\}$. Apply Lemma~\ref{lem:strong} with $\zeta=\beta$ and this $\nu$. Thus $D,\lambda$ and the game errors are fixed before $q$ is determined. Write the constraints as $\ell(v)=\pi_{vw}(\ell(w))$ for $w\in W$ and $v\in V$. Discard any isolated right vertices.
+
+\paragraph{Construction}
+Give vertex $(w,x)\in W\times\Omega^q$ weight $\mu^q(x)/|W|$. The following sampling rule specifies which arcs to include. Choose a center $v\in V$ with probability $\deg(v)/|E|$. Given $v$, draw $w_1,\ldots,w_s$ independently and uniformly from $N(v)$ with replacement. Independently draw $(X^1,\ldots,X^s)$ as in \eqref{eq:influence}. For $x\circ\pi=(x_{\pi(1)},\ldots,x_{\pi(q)})$ form the tuple
+\[
+ (w_i,X^i\circ\pi_{vw_i}),\qquad i=1,\ldots,s .
+\]
+For each positive-probability tuple of $s$ distinct vertices, add the cyclically consecutive arcs, including the last to the first. Merge duplicate arcs. Each incidence has probability $(\deg(v)/|E|)/\deg(v)=1/|E|$. Thus $\Pr[w_i=w]=h/|E|=1/|W|$.
+
+\paragraph{Completeness}
+Take the labeling and the set of fully satisfied left vertices from Lemma~\ref{lem:strong}. For these $w$, assign $(w,x)$ to class $i$ when $x_{\ell(w)}=i\in[s]$. Put all remaining vertices in class zero. Each nonzero class has weight at least $\bigl(1-\beta\bigr)^2/s$, which exceeds $(1-\varepsilon)/s$. On an arc between nonzero classes both endpoints read coordinate $\ell(v)$ of their respective test vectors, since $\pi_{vw}(\ell(w))=\ell(v)$. The two entries are consecutive in cyclic order, as required.
+
+\paragraph{Soundness}
+Suppose the formula is unsatisfiable and a set of weight at least $\varepsilon$ contains no directed $s$-cycle. From this set remove every $(w,\mathbf 0)$, losing at most $\beta^q\le\beta$ in weight. Let $f_w$ indicate the remaining set on the copy indexed by $w$. Define
+\[
+ f_v(x)=\mathbb E_{w\in N(v)} f_w(x\circ\pi_{vw}),
+\]
+with the uniform neighbor distribution. By the uniform incidence identity and invariance of $\mu^q$ under coordinate permutations,
+$\mathbb E_v\mathbb E_{\mu^q}f_v\ge\varepsilon-\beta\ge 2\beta$.
+Hence centers with $\mathbb E_{\mu^q}f_v\ge\beta$ have total probability at least $\beta$. Call these centers good.
+
+For every $v$, the product expectation in \eqref{eq:influence} for $f_v$ is zero. Indeed, expanding the product averages over the independent neighbors. A positive term would put the full sampled tuple in the remaining set. If two of its vertices coincide, they have the same $w$ and hence the same permutation at $v$ by simplicity. In each column two distinct positions can agree only if both are zero. The two vectors would therefore be $\mathbf 0$, which was removed. The tuple must instead have $s$ distinct vertices and so supplies a forbidden cycle.
+
+\paragraph{Decoding}
+For each good $v$, choose as label a coordinate $j$ with $I_j(f_v)>\lambda$. Label other centers arbitrarily. In $f_w(x\circ\pi_{vw})$, a basis term involving coordinate $j$ of $x$ comes from one involving coordinate $\pi_{vw}^{-1}(j)$ of $f_w$, with the same degree. Convexity of the squared norm gives
+\[
+ \lambda<I_j(f_v)
+ \le\mathbb E_{w\in N(v)} I_{\pi_{vw}^{-1}(j)}(f_w).
+\]
+At each $w$ put probability $I_a(f_w)/D$ on label $a$ for every $a\in[q]$ and assign any remaining probability to label $1$. Draw one label per $w$, shared by all its incident edges. At a good center the expected fraction of satisfied edges exceeds $\lambda/D$. Under the center distribution this gives a labeling satisfying more than a $\beta\lambda/D$ fraction of all edges, contradicting the value bound.
+
+\paragraph{Unweighted graph and running time}
+Let $C$ be a common denominator for $\mu^q(x)$ over all $x$, for example the $q$th power of a common denominator for $\mu$. Replace each $(w,x)$ by $C\mu^q(x)$ copies, and each arc by all arcs from its tail copies to its head copies. This gives $b=C|W|$ vertices. Copying whole classes preserves completeness. Any set of at least $\varepsilon b$ copies projects to a set of weight at least $\varepsilon$. A cycle on $s$ distinct projected vertices lifts by choosing one present copy of each. Since $s,q,C$ are fixed, enumeration of at most $(s2^s)^q\sum_v\deg(v)^s$ elementary outcomes and the subsequent expansion take deterministic polynomial time. This proves Lemma~\ref{lem:density}.
